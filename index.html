@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《鎮夜司：大梁詭案錄》- 專屬閱讀器</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Serif TC for Classic Novel Vibe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        sepia: {
+                            bg: '#f4ebd9',
+                            card: '#eae0c8',
+                            text: '#261c17',
+                            border: '#cbb68e',
+                            accent: '#8c2d19'
+                        },
+                        darkmode: {
+                            bg: '#0f1115',
+                            card: '#191c24',
+                            text: '#e5e7eb',
+                            border: '#2d3240',
+                            accent: '#ef4444'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for better visual experience */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(140, 45, 25, 0.3);
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: rgba(230, 57, 70, 0.3);
+        }
+        /* Reading line-height utility */
+        .novel-text {
+            line-height: 2.18;
+            letter-spacing: 0.04em;
+        }
+        .novel-text p {
+            margin-bottom: 1.68rem;
+            text-indent: 2em;
+        }
+        /* Reading themes transitions */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* Interactive Lore Term Tooltip Styling */
+        .lore-term {
+            border-bottom: 1.5px dashed #8c2d19;
+            color: #8c2d19;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0 2px;
+            transition: all 0.2s ease;
+        }
+        .lore-term:hover {
+            background-color: rgba(140, 45, 25, 0.12);
+            border-radius: 3px;
+        }
+        .dark .lore-term {
+            border-bottom-color: #f87171;
+            color: #fca5a5;
+        }
+        .dark .lore-term:hover {
+            background-color: rgba(248, 113, 113, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-sepia-bg text-sepia-text font-serif min-h-screen flex flex-col selection:bg-red-800 selection:text-white" id="appBody">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="sticky top-0 z-40 shadow-sm transition-colors duration-300 border-b border-sepia-border dark:border-darkmode-border bg-sepia-bg/95 dark:bg-darkmode-bg/95 backdrop-blur-md" id="topHeader">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Left: Book Title & Chapter Select -->
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleSidebar()" class="md:hidden text-lg p-2 rounded hover:bg-black/10 dark:hover:bg-white/10" title="打開選單">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="flex flex-col">
+                    <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-widest text-sepia-accent dark:text-red-400 font-serif flex items-center gap-2">
+                        <span>《鎮夜司：大梁詭案錄》</span>
+                        <span class="text-xs px-2 py-0.5 rounded border border-red-800/40 text-red-900 bg-red-900/5 dark:border-red-400/50 dark:text-red-300 dark:bg-red-500/10 font-sans font-medium hidden sm:inline-block">原創連載</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Middle: Quick Reader Tools (Font Size & Theme Switcher) -->
+            <div class="hidden md:flex items-center space-x-4 text-xs font-sans">
+                <!-- Theme Selectors -->
+                <div class="flex bg-black/5 dark:bg-white/10 rounded-lg p-1 space-x-1 border border-black/10 dark:border-white/10">
+                    <button onclick="setTheme('sepia')" id="themeBtn-sepia" class="px-2.5 py-1 rounded text-xs font-semibold transition-all shadow-sm bg-amber-100 text-amber-950 border border-amber-400">護眼米黃</button>
+                    <button onclick="setTheme('light')" id="themeBtn-light" class="px-2.5 py-1 rounded text-xs font-medium transition-all hover:bg-black/5 dark:hover:bg-white/10">經典純白</button>
+                    <button onclick="setTheme('dark')" id="themeBtn-dark" class="px-2.5 py-1 rounded text-xs font-medium transition-all hover:bg-black/5 dark:hover:bg-white/10">暗夜模式</button>
+                </div>
+                <!-- Font Size Controls -->
+                <div class="flex items-center bg-black/5 dark:bg-white/10 rounded-lg p-1 space-x-1 border border-black/10 dark:border-white/10">
+                    <span class="text-xs px-1.5 font-medium opacity-80">字體:</span>
+                    <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">小</button>
+                    <button onclick="setFontSize('base')" id="fontBtn-base" class="px-2 py-0.5 rounded font-bold bg-sepia-accent text-white dark:bg-red-600">中</button>
+                    <button onclick="setFontSize('lg')" id="fontBtn-lg" class="px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">大</button>
+                    <button onclick="setFontSize('xl')" id="fontBtn-xl" class="px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">特大</button>
+                </div>
+            </div>
+
+            <!-- Right: Action Tabs -->
+            <div class="flex items-center space-x-2 font-sans text-sm">
+                <button onclick="switchTab('reader')" id="navTab-reader" class="px-3.5 py-1.5 rounded-lg font-semibold transition-colors bg-sepia-accent text-white dark:bg-red-600 shadow-sm">
+                    <i class="fa-solid fa-book-open mr-1"></i>正文
+                </button>
+                <button onclick="switchTab('notes')" id="navTab-notes" class="relative px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10">
+                    <i class="fa-solid fa-pen-to-square mr-1 text-sepia-accent dark:text-amber-400"></i>
+                    <span>讀者反饋</span>
+                    <span id="noteBadge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Controls Sub-bar -->
+        <div class="md:hidden flex items-center justify-between px-4 py-2 border-t border-sepia-border/60 dark:border-darkmode-border bg-black/5 dark:bg-white/5 text-xs font-sans">
+            <div class="flex items-center space-x-1">
+                <button onclick="setTheme('sepia')" class="px-2 py-1 rounded bg-amber-100 text-amber-950 font-medium border border-amber-400">米黃</button>
+                <button onclick="setTheme('light')" class="px-2 py-1 rounded bg-white text-gray-900 font-medium border border-gray-300">亮白</button>
+                <button onclick="setTheme('dark')" class="px-2 py-1 rounded bg-gray-900 text-gray-100 font-medium border border-gray-700">暗夜</button>
+            </div>
+            <div class="flex items-center space-x-1">
+                <span class="opacity-80 font-medium">字級:</span>
+                <button onclick="setFontSize('sm')" class="px-1.5 py-0.5 rounded border border-current/20">小</button>
+                <button onclick="setFontSize('base')" class="px-1.5 py-0.5 rounded border border-current/30 font-bold">中</button>
+                <button onclick="setFontSize('lg')" class="px-1.5 py-0.5 rounded border border-current/20">大</button>
+                <button onclick="setFontSize('xl')" class="px-1.5 py-0.5 rounded border border-current/20">特大</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <div class="max-w-6xl mx-auto px-4 py-6 flex-grow flex gap-6 w-full relative">
+
+        <!-- SIDEBAR NAVIGATION (Desktop + Mobile Drawer) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-sepia-card dark:bg-darkmode-card transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out border-r md:border border-sepia-border dark:border-darkmode-border md:rounded-xl md:shadow-sm flex flex-col md:w-64 md:shrink-0 md:self-start">
+            <!-- Mobile Close Button -->
+            <div class="p-4 flex items-center justify-between border-b border-sepia-border dark:border-darkmode-border md:hidden">
+                <span class="font-bold font-serif text-lg">作品選單</span>
+                <button onclick="toggleSidebar()" class="opacity-75 hover:text-red-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-4 space-y-6 overflow-y-auto flex-grow font-sans">
+                <!-- Navigation Tabs -->
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-sepia-accent dark:text-red-400 mb-2.5 px-2">作品總覽</h3>
+                    <nav class="space-y-1">
+                        <button onclick="switchTab('reader')" id="sideTab-reader" class="w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 bg-black/10 dark:bg-white/10 font-bold transition">
+                            <i class="fa-solid fa-book-open w-5 text-sepia-accent dark:text-red-400"></i>
+                            <span>正文閱讀</span>
+                        </button>
+                        <button onclick="switchTab('toc')" id="sideTab-toc" class="w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition">
+                            <i class="fa-solid fa-list-ul w-5 text-sepia-accent dark:text-red-400"></i>
+                            <span>章節目錄</span>
+                        </button>
+                        <button onclick="switchTab('characters')" id="sideTab-characters" class="w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition">
+                            <i class="fa-solid fa-users w-5 text-sepia-accent dark:text-red-400"></i>
+                            <span>人物與設定集</span>
+                        </button>
+                        <button onclick="switchTab('outline')" id="sideTab-outline" class="w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition">
+                            <i class="fa-solid fa-scroll w-5 text-sepia-accent dark:text-red-400"></i>
+                            <span>商業大綱與卷規劃</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Chapter Selector Quick List -->
+                <div class="pt-2 border-t border-sepia-border/60 dark:border-darkmode-border">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-sepia-accent dark:text-red-400 mb-2.5 px-2">第一卷：雨夜紙轎</h3>
+                    <div class="space-y-1 text-sm font-serif" id="sidebarChapterList">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Novel Meta Info -->
+                <div class="p-3.5 bg-sepia-bg/80 dark:bg-darkmode-bg/80 rounded-lg text-xs space-y-2 border border-sepia-border dark:border-darkmode-border">
+                    <p class="font-bold text-sm font-serif text-sepia-accent dark:text-red-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bookmark"></i>閱讀進度與書籤
+                    </p>
+                    <p class="leading-relaxed">系統已開啟<strong>自動記憶進度</strong>，每次關閉網頁後重開都會自動回到上次閱讀位置。</p>
+                    <button onclick="jumpToBookmark()" id="sideBookmarkBtn" class="w-full py-1.5 px-2.5 rounded bg-sepia-accent text-white dark:bg-red-600 font-semibold text-xs hover:opacity-90 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-location-arrow"></i>
+                        <span id="sideBookmarkLabel">尚無手動書籤</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Backdrop for mobile drawer -->
+        <div id="backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
+
+        <!-- Floating Lore Tooltip Popup -->
+        <div id="lorePopup" class="fixed z-50 hidden max-w-xs sm:max-w-sm p-4 rounded-xl shadow-2xl border border-sepia-border dark:border-darkmode-border bg-sepia-bg dark:bg-darkmode-card text-sepia-text dark:text-darkmode-text font-sans transition-opacity duration-200">
+            <div class="flex items-center justify-between border-b border-sepia-border/60 dark:border-darkmode-border pb-1.5 mb-2">
+                <span id="lorePopupTitle" class="font-serif font-bold text-base text-sepia-accent dark:text-red-400">名詞解釋</span>
+                <button onclick="closeLorePopup()" class="text-xs opacity-60 hover:opacity-100 px-1"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="lorePopupDesc" class="text-xs sm:text-sm leading-relaxed opacity-90"></p>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-grow min-w-0">
+            
+            <!-- VIEW 1: MAIN READER -->
+            <section id="view-reader" class="space-y-6">
+                <!-- Reading Header Card -->
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-4 sm:p-6 rounded-xl border border-sepia-border dark:border-darkmode-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
+                    <div>
+                        <div class="text-xs text-sepia-accent dark:text-red-400 font-sans font-semibold tracking-wider uppercase mb-1">大梁懸疑熱血長篇 • 第一卷 鬼新娘案</div>
+                        <h2 id="currentChapterTitle" class="text-2xl sm:text-3xl font-black font-serif tracking-wide">序章：雨夜紙轎</h2>
+                        <div class="text-xs opacity-70 font-sans mt-1 flex items-center space-x-4">
+                            <span><i class="fa-regular fa-clock mr-1"></i>約 4,000 字全文本發布</span>
+                            <span><i class="fa-regular fa-user mr-1"></i>男主角：沈硯 | 女主角：蘇晚照</span>
+                        </div>
+                    </div>
+                    <!-- Quick Chapter Navigation Header -->
+                    <div class="flex flex-wrap items-center space-x-2 font-sans text-sm w-full sm:w-auto justify-between sm:justify-end gap-y-2">
+                        <button onclick="toggleBookmark()" id="btnBookmarkTop" class="px-3 py-1.5 rounded border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center gap-1.5" title="將本章設為書籤">
+                            <i class="fa-regular fa-bookmark text-sepia-accent dark:text-red-400" id="bookmarkIconTop"></i>
+                            <span id="bookmarkTextTop" class="text-xs font-medium">存書籤</span>
+                        </button>
+                        <button onclick="prevChapter()" id="btnPrevTop" class="px-3 py-1.5 rounded border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-chevron-left mr-1"></i>上一章
+                        </button>
+                        <select id="chapterSelectTop" onchange="jumpToChapter(this.value)" class="bg-sepia-bg dark:bg-darkmode-bg border border-sepia-border dark:border-darkmode-border rounded px-2 py-1.5 font-medium focus:outline-none focus:ring-1 focus:ring-red-500 font-sans">
+                            <!-- Injected via JS -->
+                        </select>
+                        <button onclick="nextChapter()" id="btnNextTop" class="px-3 py-1.5 rounded border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed">
+                            下一章<i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MAIN NOVEL PROSE BODY -->
+                <article class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 sm:p-10 rounded-xl border border-sepia-border/60 dark:border-darkmode-border/60 shadow-lg">
+                    <div id="novelContent" class="novel-text text-base sm:text-lg text-justify">
+                        <!-- Chapter Prose content will be dynamically injected here -->
+                    </div>
+                </article>
+
+                <!-- Chapter Bottom Navigation & Progress -->
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4">
+                    <div class="flex items-center justify-between text-sm font-sans">
+                        <button onclick="prevChapter()" id="btnPrevBottom" class="px-4 py-2 rounded-lg bg-black/5 dark:hover:bg-white/10 hover:bg-black/10 transition flex items-center space-x-2 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>上一章</span>
+                        </button>
+                        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-3 py-2 rounded hover:bg-black/5 dark:hover:bg-white/10 text-xs flex items-center space-x-1">
+                            <i class="fa-solid fa-arrow-up"></i>
+                            <span>返回頂部</span>
+                        </button>
+                        <button onclick="nextChapter()" id="btnNextBottom" class="px-4 py-2 rounded-lg bg-sepia-accent text-white dark:bg-red-600 hover:opacity-90 transition flex items-center space-x-2 disabled:opacity-30 disabled:cursor-not-allowed">
+                            <span>下一章</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: CHAPTER LIST / TOC -->
+            <section id="view-toc" class="hidden space-y-6">
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold font-serif mb-2">章節目錄</h2>
+                    <p class="text-xs font-sans opacity-70">《鎮夜司：大梁詭案錄》 第一卷：雨夜紙轎（連載中）</p>
+                </div>
+                <div class="space-y-4" id="tocListContainer">
+                    <!-- TOC items injected via JS -->
+                </div>
+            </section>
+
+            <!-- VIEW 3: CHARACTERS & WORLDBUILDING -->
+            <section id="view-characters" class="hidden space-y-6">
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold font-serif mb-2">人物與世界觀檔案庫</h2>
+                    <p class="text-xs font-sans opacity-70">獨創架空世界、奇門功法與人物檔案（無套路、保證原創）</p>
+                </div>
+
+                <!-- Main Characters -->
+                <div>
+                    <h3 class="text-xl font-bold font-serif border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">核心主角群</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Shen Yan -->
+                        <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
+                            <div class="flex justify-between items-start">
+                                <h4 class="text-lg font-bold font-serif text-sepia-accent dark:text-red-400">沈硯（男主角）</h4>
+                                <span class="px-2 py-0.5 bg-red-900/10 text-red-700 dark:text-red-300 rounded text-xs font-sans">鎮夜司七品執律使</span>
+                            </div>
+                            <p class="text-xs font-sans text-amber-900/80 dark:text-amber-300/80 font-semibold">武器：重身短刃「斷水」 | 特質：熱血護短、心思縝密、愛算計銀錢</p>
+                            <p class="text-sm font-serif opacity-90 leading-relaxed">表面上是個市井痞氣、視財如命的低階執律使，平日最愛蹭茶喝、討要差務補貼。實則神功暗藏，心思極其敏銳。背負十年前「朔北十萬大軍憑空蒸發」的滅門之冤，暗中查訪真相。</p>
+                        </div>
+                        <!-- Su Wanzhao -->
+                        <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
+                            <div class="flex justify-between items-start">
+                                <h4 class="text-lg font-bold font-serif text-sepia-accent dark:text-red-400">蘇晚照（女主角）</h4>
+                                <span class="px-2 py-0.5 bg-blue-900/10 text-blue-700 dark:text-blue-300 rounded text-xs font-sans">前太醫院院判之女 / 司命醫</span>
+                            </div>
+                            <p class="text-xs font-sans text-blue-900/80 dark:text-blue-300/80 font-semibold">專長：骨語剖驗、奇毒藥理、機關術 | 性格：冷靜毒舌、外冷內熱</p>
+                            <p class="text-sm font-serif opacity-90 leading-relaxed">醫藥奇才，受聘為鎮夜司專屬首席驗屍毒理官「司命醫」，意指掌生死之脈、聽亡者遺言。因家族受當年朝廷宮廷秘案牽連而落魄。與沈硯因「雨夜紙轎案」相識，成為他最可信賴的破案後背與智囊。</p>
+                        </div>
+                        <!-- Supporting 1 -->
+                        <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
+                            <h4 class="text-lg font-bold font-serif text-sepia-accent dark:text-red-400">陸九斤（核心配角）</h4>
+                            <p class="text-xs font-sans opacity-70">沈硯的搭檔巡夜兵 | 武器：雙手狼牙鐵棍</p>
+                            <p class="text-sm font-serif opacity-90 leading-relaxed">身材魁梧、力大無窮，耿直憨厚。雖然嘴上常抱怨沈硯摳門，但在生死關頭絕對肯為兄弟擋刀。</p>
+                        </div>
+                        <!-- Supporting 2 -->
+                        <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
+                            <h4 class="text-lg font-bold font-serif text-sepia-accent dark:text-red-400">裴無咎（暗黑反派 / 朝堂勢力）</h4>
+                            <p class="text-xs font-sans opacity-70">大梁內廷樞密使 | 權傾朝野</p>
+                            <p class="text-sm font-serif opacity-90 leading-relaxed">城府極深，手段狠辣，暗中操控傀儡藥法與邪道勢力，是朝廷深處暗流湧動的最大黑手之一。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Worldbuilding -->
+                <div>
+                    <h3 class="text-xl font-bold font-serif border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">大梁世界觀與機構設定</h3>
+                    <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4 text-sm font-serif">
+                        <div>
+                            <h4 class="font-bold text-base text-sepia-accent dark:text-red-400">【鎮夜司】</h4>
+                            <p class="opacity-90">大梁高祖皇帝親設之特殊機構，不歸刑部與大理寺管轄，專門處置民間與朝堂上涉及奇門異術、江湖凶煞與驚天邪案的秘密衛隊。下設「執律使（執陰陽法度、現場破案與戰鬥）」、「聽風樓（情報密網）」與「陰陽閣（古籍與毒理）」</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-sepia-accent dark:text-red-400">【司命醫】</h4>
+                            <p class="opacity-90">鎮夜司破格設立的編制外首席驗屍毒理官位，地位超然，不入賤役。司命醫不看表面傷痕，專以秘藥、金針與剖骨之術「聽亡者遺言」，破解奇門毒殺與邪術死局。</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: SERIALIZATION OUTLINE (COMMERCIAL) -->
+            <section id="view-outline" class="hidden space-y-6">
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold font-serif mb-2">長篇連載與分卷規劃</h2>
+                    <p class="text-xs font-sans opacity-70">適合網路文學商業投稿與改編之分卷架構</p>
+                </div>
+
+                <div class="space-y-4 font-serif">
+                    <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">第一卷：雨夜紙轎（京城懸案篇）</h3>
+                            <span class="text-xs font-sans px-2 py-1 bg-amber-800/15 text-amber-800 dark:text-amber-300 rounded font-semibold">第一卷已完結（全九篇）</span>
+                        </div>
+                        <p class="text-sm opacity-90 leading-relaxed">以京城高官之女連環失蹤為切入點。沈硯與蘇晚照聯手破獲「活人紙傀儡」邪術與《七煞借命陣》，正面硬撼樞密使裴無咎，牽扯出十年前朔北大軍失蹤案的冰山一角。</p>
+                    </div>
+
+                    <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">第二卷：蜀道畫皮（江湖迷局篇）</h3>
+                            <span class="text-xs font-sans px-2 py-1 bg-green-800/10 text-green-700 dark:text-green-400 rounded">即將啟程</span>
+                        </div>
+                        <p class="text-sm opacity-90 leading-relaxed">沈硯與蘇晚照循著「天機木牌」追查藥傀儡線索至西南「蜀道」，破解「畫皮換面」與密室殺人奇案。男主角戰鬥實力進一步展現，與女主角感情在生死危機中逐漸加深。</p>
+                    </div>
+                        <p class="text-sm opacity-90 leading-relaxed">以京城高官之女連環失蹤為切入點。沈硯與蘇晚照聯手破獲「活人紙傀儡」邪術，牽扯出十年前朔北大軍失蹤案的冰山一角。</p>
+                    </div>
+
+                    <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                        <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400 mb-2">第二卷：蜀道畫皮（江湖迷局篇）</h3>
+                        <p class="text-sm opacity-90 leading-relaxed">沈硯追查藥傀儡線索至西南蜀道，破解「畫皮換面」與密室殺人奇案。男主角戰鬥實力進一步展現，與女主角感情在生死危機中逐漸加深。</p>
+                    </div>
+
+                    <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                        <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400 mb-2">第三卷：北境寒天（朝堂血仇篇）</h3>
+                        <p class="text-sm opacity-90 leading-relaxed">重回十年前戰場舊址，破解「十萬兵馬憑空消失」的終極謎團，朝堂黑手裴無咎全面反撲，沈硯一刀拔出，熱血迎戰朝堂巨頭。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: READER FEEDBACK & NOTES -->
+            <section id="view-notes" class="hidden space-y-6">
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold font-serif mb-2">讀者反饋與修改筆記</h2>
+                    <p class="text-xs font-sans opacity-70">寫下你對劇情的建議、想看的角色互動或催更需求，一鍵複製貼回對話框即可！</p>
+                </div>
+
+                <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4 font-sans">
+                    <textarea id="feedbackInput" rows="6" placeholder="例如：第三章的打戲很熱血！下一章我想看沈硯跟蘇晚照聯手保護林清羽，多一點兩人的曖昧或互虧互動..." class="w-full p-4 rounded-lg bg-white/70 dark:bg-black/30 border border-sepia-border dark:border-darkmode-border focus:outline-none focus:ring-2 focus:ring-sepia-accent dark:focus:ring-red-500 text-sm leading-relaxed"></textarea>
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center space-x-3">
+                            <button onclick="saveNote()" class="px-4 py-2 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/20 text-sm font-medium transition">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i>暫存筆記
+                            </button>
+                            <button onclick="copyNote()" class="px-4 py-2 rounded-lg bg-sepia-accent text-white dark:bg-red-600 hover:opacity-90 text-sm font-medium transition">
+                                <i class="fa-solid fa-copy mr-1"></i>一鍵複製並傳給作家
+                            </button>
+                        </div>
+                        <span id="saveToast" class="hidden text-xs text-green-700 dark:text-green-400 font-medium">
+                            <i class="fa-solid fa-circle-check mr-1"></i>操作成功！
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Lore Dictionary for Interactive Explanations
+        const loreDictionary = {
+            "鎮夜司": "【皇室秘衛機構】大梁高祖親設之特殊衙門，獨立於三法司（刑部、大理寺、都察院）之外，專司民間與朝堂上涉及奇門異術、巫蠱邪祟與驚天詭案，擁有先斬後奏之特權。",
+            "執律使": "【鎮夜司核心武職】意指『執陰陽之法度、律百鬼之邪妄』。負責親赴凶案現場勘查、追緝邪修與武力鎮壓，品階雖不高，卻連京兆尹見了都須禮讓三分。",
+            "聽風樓": "【鎮夜司情報中樞】遍布大梁十三州的隱秘耳目網，上至皇城內廷秘辛、下至市井三教九流，凡有風吹草動，皆由聽風樓密探彙整呈報。",
+            "斷水": "【沈硯佩刀】長二尺八寸、通體漆黑的重脊短刃。以天外寒鐵混入赤銅鍛造而成，刀身沉重無鋒卻能承載霸道內勁，取『抽刀斷水、破盡邪妄』之意。",
+            "司命醫": "【鎮夜司首席驗屍官】專為醫毒奇才破格設立的超然職位，不入古代低賤的仵作之列。意指『掌生死之脈、聽亡者遺言』，擅以金針、秘藥與剖骨之術破解詭異死局。",
+            "三日風流散": "【蘇晚照獨門奇毒】無色無味，一旦沾染，三日內渾身經脈酥軟無力、連端起一碗茶水都難，唯有獨門解藥可解，常被她用來威懾不守規矩的同僚。",
+            "陰陽閣": "【北境魔道邪教】十年前活躍於朔北邊境的神秘邪教，精通煉屍傀儡、借命邪陣與西域禁術，行事狠辣詭譎，傳聞早已在十年前被大梁軍隊剿滅。",
+            "墨玉引": "【西域邪術藥引】以天山絕壁所產『西域墨玉』磨成極細粉末，混入迷魂散與引魂香熬製而成。凡人一旦接觸，三日內便會魂魄離體、任人擺布。",
+            "七煞借命陣": "【陰陽閣上古禁陣】需集齊七名『陰年陰月陰時』出生之女子魂魄為引，輔以萬千戰死沙場的白骨煞氣，方能逆天改命、重鑄不滅魔軀的禁忌邪陣。",
+            "《焚天訣》": "【至陽內家絕學】昔年朔北軍主帥不傳之秘，修煉至大成時內力熾熱如烈陽，刀氣自帶焚邪破煞之威，正是世間一切陰毒傀儡術的天然剋星。",
+            "玄鐵引": "【鎮夜司保命信物】以鎮夜司特製玄鐵鑄成的平安扣，內藏精密機括與磷火響箭。一旦捏碎，三里之內的鎮夜司同僚皆能聽見銳嘯並循煙趕來救援。",
+            "玄陰繞指柔": "【大梁禁宮失傳劍法】專配軟劍施展的陰毒絕學，劍路飄忽無定、專攻人體陰脈死穴，中劍者經脈如遭寒冰凍結，唯有皇室秘庫曾藏有殘卷。",
+            "太乙渡厄針": "【太醫院鎮院秘術】蘇家世代相傳的至高針法，以金針刺入周身三十六道大穴，能於生死一線間激發人體潛能、強行沖開被寒毒封閉的經脈。",
+            "天機木牌": "【神秘組織信物】以千年雷擊沉香木雕成的令牌，背面刻有雲紋與『蜀』字暗記，乃連接西南江湖邪派與北境舊案的關鍵線索。"
+        };
+
+        // Novel Full Data (Original Creation - Zero Plagiarism Risk, with Natural In-Text Explanations)
+        const novelData = [
+            {
+                id: 0,
+                title: "序章：雨夜紙轎",
+                wordCount: "1,020 字",
+                summary: "大梁景泰十七年秋，暴雨夜裡八名紙人抬著血紅花轎走過奉天京長街，兵部侍郎之女離奇失蹤...",
+                content: `
+                    <p>「大梁」景泰十七年，秋夜，暴雨如注。</p>
+                    <p>「奉天京」城南的「長樂坊」早已宵禁，青石板路被雨水沖刷得泛出幽冷的黑光。更夫縮在廊簷下打著瞌睡，手裡的銅鑼被夜風吹得輕輕晃蕩。</p>
+                    <p>「咚——咚——」</p>
+                    <p>三更鼓響剛落，街巷盡頭的濃霧裡，忽然傳來一陣極其詭異的嗩吶聲。那曲調不是喜慶的〈百鳥朝鳳〉，而是陰森淒厲、宛如夜梟哭嚎的送葬調。</p>
+                    <p>更夫打了個激靈，揉開惺忪睡眼往街心望去，頓時嚇得魂飛魄散，手裡的燈籠「啪嗒」一聲掉進水窪裡。</p>
+                    <p>只見雨幕之中，八名身穿大紅吉服的「轎夫」正抬著一頂朱紅描金花轎，腳不沾地地朝這邊飄來。那八名轎夫臉頰塗著兩團死人般的腮紅，嘴角僵硬地向上咧開，在閃電劃破夜空的瞬間，更夫看得真切——他們的手腳關節竟全是由竹篾與桑皮紙糊成的！</p>
+                    <p>花轎兩側各懸著一盞慘白的白骨宮燈，燭火在狂風暴雨中竟絲毫不滅，幽幽地照亮了轎簾上繡著的雙頭彼岸花。</p>
+                    <p>次日清晨，雨過天晴。「奉天京」卻炸開了鍋——當朝兵部侍郎趙崇山的掌上明珠趙婉兒，在大婚前夜於重兵把守的閨房內憑空消失，床榻上只留下一雙沾滿黑灰的紅繡花鞋，以及一張寫著「陰陽借命，七魂歸位」的黃表符紙。</p>
+                    <p>尋常衙門遇見這等鬼神莫測的邪案早已束手無策，一紙火漆密令連夜送入了皇城西南角那座終年不見陽光的高牆大院——「<span class="lore-term" onclick="showLore('鎮夜司', this)">鎮夜司</span>」。此司乃大梁高祖皇帝親設的皇室秘衛，不歸刑部與大理寺管轄，專司天下奇門異術、巫蠱邪祟與朝堂詭案。</p>
+                `
+            },
+            {
+                id: 1,
+                title: "第一章：鎮夜司的窮執律",
+                wordCount: "1,500 字",
+                summary: "吊兒郎當、愛財如命的七品執律使沈硯接下奇案，雨夜伏擊紙轎，重刃『斷水』初露鋒芒...",
+                content: `
+                    <p>「鎮夜司」偏廳裡，七品「<span class="lore-term" onclick="showLore('執律使', this)">執律使</span>」沈硯正蹲在條凳上，拿著算盤珠子劈里啪啦地算著這個月的茶水補貼。在「鎮夜司」中，「執律使」意指「執陰陽之法度、律百鬼之邪妄」，專責親赴凶案現場勘查與武力鎮壓，雖只是七品官身，卻連京兆尹見了都須禮讓三分。</p>
+                    <p>「陸九斤，你瞧瞧，上個月咱們破了城西水鬼案，大司命說賞銀五十兩，扣掉公廨修繕費、茶葉損耗費，發到咱們手裡居然只剩三兩碎銀？這衙門比山賊還黑！」沈硯嘴裡叼著根草莖，一雙桃花眼微微眯起，活脫脫像個市井無賴。</p>
+                    <p>身旁扛著雙手狼牙鐵棍的壯漢陸九斤憨厚地撓了撓頭：「老大，能活著領到餉銀就不錯了，隔壁『<span class="lore-term" onclick="showLore('聽風樓', this)">聽風樓</span>』的小李上個月為了蒐羅情報，差點斷了兩根肋骨呢。」</p>
+                    <p>話音未落，廳門被人一把推開，一名身披玄色飛魚服的司使大步走入，將一卷火漆密函拍在桌上：「沈硯！別算你那幾文破錢了！『兵部侍郎府』出事了，大司命點名讓你帶隊接手。案子破了，賞銀三百兩，實發！」</p>
+                    <p>「三百兩？！」沈硯眼睛瞬間亮得像兩盞銅燈，草莖一吐，腰桿挺得筆直：「卑職領命！為朝廷分憂、為百姓除害，乃我輩『鎮夜司』執律使義不容辭之本分！」</p>
+                    <p>當夜子時，城南廢棄的「城隍廟」外。</p>
+                    <p>沈硯與陸九斤伏在古柏樹冠之上，屏息凝神。果然，三更一過，陰冷的嗩吶聲再度響起，那頂詭異的紅紙花轎自迷霧中緩緩飄出。</p>
+                    <p>「動手！」沈硯低喝一聲，身形如大鵬展翅般從樹冠俯衝而下。他右手反握腰間那柄連鞘不過二尺八寸、通體漆黑的重身短刃「<span class="lore-term" onclick="showLore('斷水', this)">斷水</span>」——此刀以天外寒鐵混入赤銅鍛造，刀脊厚重如鐵尺，取「抽刀斷水、破盡邪妄」之意——在半空中順勢拔刀出鞘！</p>
+                    <p>「鏘——！」</p>
+                    <p>一聲清越如龍吟的刀鳴撕裂夜空！漆黑刀鋒在月色下劃出一道冷冽的銀弧，精準無比地斬向為首兩名紙人轎夫的脖頸！</p>
+                    <p>沒有鮮血飛濺，那兩名紙人轎夫被刀氣一掃，瞬間化作漫天紛飛的碎紙屑，在空中燃起兩團幽綠色的鬼火，隨即化為黑灰落地。其餘六名紙人發出尖銳刺耳的怪嘯，十指暴長出尺許長的竹刺，朝沈硯狂撲而來！</p>
+                    <p>「來得好！」沈硯不退反進，左腳猛踏地面，石板碎裂，重刃「斷水」在他手中宛如游龍，刀風凌厲霸道，三兩下便將六具紙傀儡盡數劈成碎末。陸九斤也揮舞鐵棍一棍砸碎了那頂紅紙花轎，轎內卻空無一人，只有一縷濃郁的西域奇香。</p>
+                    <p>「果然是紙傀儡。」沈硯收刀入鞘，神色冷峻地看著滿地的草木灰，眉頭深鎖：「尋常衙門的仵作只會看皮肉刀傷，這等邪門骨灰，必須請『鎮夜司』破格設立的首席驗屍官——『<span class="lore-term" onclick="showLore('司命醫', this)">司命醫</span>』出馬了。」</p>
+                    <p>「『司命醫』？老大，你說的是……那位不入賤役之列、掌生死之脈的蘇姑娘？」陸九斤打了個寒顫。</p>
+                `
+            },
+            {
+                id: 2,
+                title: "第二章：骨語與銀針",
+                wordCount: "1,720 字",
+                summary: "鎮夜司首席「司命醫」蘇晚照登場。通過對紙傀儡殘灰與骨屑的剖驗，竟揭開了十年前朔北十萬大軍失蹤案的陰謀蛛絲馬跡...",
+                content: `
+                    <p>「鎮夜司」地下停屍房，陰冷潮濕。</p>
+                    <p>幾盞油燈發出幽微的光芒，將牆壁上的影子拉得極長。</p>
+                    <p>驗屍台前，站著一位身著素白藥師袍的女子。女子未施粉黛，烏黑長髮僅用一根簡單的銀簪挽起，側臉線條清冷如孤月。在她面前的白瓷盤裡，擺放著沈硯帶回來的那堆黑色灰燼與幾根未燒盡的碎骨。</p>
+                    <p>她正是前「太醫院」院判之女、如今被「鎮夜司」破格聘為首席「司命醫」的奇才——蘇晚照。在「大梁」律法中，普通仵作乃低賤役吏，唯獨「鎮夜司」的「司命醫」地位超然，意指「掌生死之脈、聽亡者遺言」，專以秘藥、金針與剖骨之術破解奇門死局。</p>
+                    <p>「沈執律，你若再敢用那種挑剔白菜的眼神看著本姑娘的藥刀，我不介意在你的茶水裡下兩滴『<span class="lore-term" onclick="showLore('三日風流散', this)">三日風流散</span>』，讓你連端起茶碗的力氣都沒有。」蘇晚照頭也未抬，冷冷開口，手中修長的金針精準地刺入一塊碎骨之中。</p>
+                    <p>沈硯倚在門框上，嘴裡咬著一根乾草，嘿嘿一笑：「蘇司命說笑了，本執律這不是敬佩蘇姑娘的本事麼？怎麼樣，這灰燼裡能驗出什麼門道？」</p>
+                    <p>蘇晚照放下銀針，將沾染著黑灰的針尖放在鼻翼下輕嗅，隨後又用一小滴透明的藥液滴入灰燼中。</p>
+                    <p>嗤的一聲，灰燼中竟然冒出了一縷幽藍色的細煙，而在陶瓷盤底，竟還沉澱出幾粒極細微、泛著暗紫光澤的黑色晶砂。</p>
+                    <p>「這不是普通的草木灰。」蘇晚照清冷的眼神中閃過一絲凝重，用銀鑷夾起一粒晶砂：「這是用『陰沉木』摻雜了『北境食人草』所燒成的毒灰，裡面還混著西域產的『墨玉粉末』，用來穩固傀儡的陰氣。更重要的是……」</p>
+                    <p>她用鑷子夾起那一小塊未燒盡的碎骨，展示給沈硯看。</p>
+                    <p>「這塊骨頭，根本不是十八歲趙家大小姐的骨頭。骨質緻密、骨髓乾枯，這是一個至少四十歲、且長期服食劇毒的成年男子肋骨！」</p>
+                    <p>沈硯的眼神瞬間變得極其危險：「你是說，昨晚被我砍掉頭顱的紙傀儡……是用活人的骨頭做框架，再覆上桑皮紙做成的？」</p>
+                    <p>「沒錯。」蘇晚照轉過身，目光直視沈硯：「而且這種將活人剔骨做成紙傀儡的殘忍手法，世上只有一個地方有記載。」</p>
+                    <p>「哪裡？」</p>
+                    <p>「十年前，『朔北』邊境，魔道邪教『<span class="lore-term" onclick="showLore('陰陽閣', this)">陰陽閣</span>』的禁典秘冊。」蘇晚照字字珠磯：「沈執律，你應該比我更清楚才對。十年前，鎮守『朔北』的十萬大軍憑空蒸發，當年負責督軍的兵部尚書，死狀就與這具骨頭一模一樣！」</p>
+
+                    <p>聽到「朔北十萬大軍」這六個字，沈硯原本痞氣的面容瞬間冰封。</p>
+                    <p>停屍房內的空氣彷彿在這一刻凝固了。沈硯按在腰間「斷水」刀柄上的手指，因為過度用力而微微發白。</p>
+                    <p>十年前，沈家滿門抄斬，父親背負叛軍通敵的罵名死無葬身之地，十萬「朔北」健兒生不見人死不見屍。他隱姓埋名混入「鎮夜司」做個小小的七品「執律使」，就是為了查清當年的真相！</p>
+                    <p>「京城的新娘連環失蹤案，竟然牽扯到了十年前的『朔北』舊案……」沈硯低沉地開口，聲音冰冷得如同地獄裡刮出的寒風。</p>
+                    <p>「這說明，當年製造『朔北』慘案的幕後黑手，根本就沒有死。」蘇晚照定定地看著他，眼中透著一種超越年齡的冷靜與睿智：「他們在京城尋找陰年陰月陰時的新娘，是在進行某種龐大的祭祀。而且你看那紙傀儡腳上殘留的絲線——那是京城西市『玲瓏繡坊』獨有的金縷蠶絲。趙家大小姐的嫁衣與繡花鞋，正是出自那裡。她恐怕還活著。」</p>
+                    <p>「活著就好。」沈硯嘴角再次勾起一抹極度危險的笑意，那是狂暴戰意即將沸騰的徵兆：「只要活著，本執律就能把她拉回來，順便……把當年欠我沈家的血債，一刀刀討回來！」</p>
+
+                    <p>「報——！」</p>
+                    <p>陸九斤再次神色慌張地衝進地下停屍房：「老大！蘇司命！專門負責打探八方情報的『聽風樓』剛剛傳來緊急密報，西郊三十里外廢棄的『黑風觀』，剛才有人看到了一頂白骨宮燈往西市方向去了！」</p>
+                    <p>沈硯猛地拔出半截「斷水」短刃，寒芒照亮了他那雙充滿殺意的雙眼。</p>
+                    <p>「晚照，帶上你的驗屍箱與解毒針。」沈硯沉聲道：「今夜，咱們先去西市『玲瓏繡坊』，會會這群抬紙轎的鬼東西！」</p>
+                    <p>蘇晚照利落地將藥刀與銀針收入皮卷，背起木箱，冷冷回道：「沈執律，記住你答應過我的，這案子破了，賞銀我要七成。」</p>
+                    <p>「沒問題！只要能破案，把我這個人抵給你當藥童都行！」</p>
+                    <p>夜色深沉，殺意正濃。《鎮夜司：大梁詭案錄》的熱血高潮，即將在西市夜幕下正式爆發！</p>
+                `
+            },
+            {
+                id: 3,
+                title: "第三章：墨玉引與繡花鞋",
+                wordCount: "2,320 字",
+                summary: "沈硯與司命醫蘇晚照夜探專供高官的『玲瓏繡坊』，密室中驚現『借命陣』圖譜與生辰名冊。危機時刻兩人默契破陣、拔刀血戰黑衣死士...",
+                content: `
+                    <p>子夜時分，「奉天京」西市。</p>
+                    <p>白日裡車水馬龍、綾羅飄香的繁華街市，此刻已被濃稠如墨的夜色吞沒。坐落在西市最深處的「玲瓏繡坊」，朱漆大門緊閉，門楣上那塊金字匾額在殘月下泛著冷硬的光澤。</p>
+                    <p>這家繡坊在「大梁」京城極負盛名，專為王公貴族與朝廷高官之女縫製大婚嫁衣。京城近半個月失蹤的三位官家小姐，無一例外，全都在此訂製過鳳冠霞帔。</p>
+                    <p>繡坊對面的茶樓屋簷上，兩道黑影如夜梟般伏在瓦片陰影之中。</p>
+                    <p>「九斤去外圍盯梢了，這繡坊裡裡外外看著安靜，實則暗藏殺機。」沈硯壓低聲音，雙目如鷹隼般掃視著下方院落，「前院三明兩暗五個暗哨，呼吸綿長、太陽穴高鼓，全都是練家子。尋常繡坊哪需要這種江湖好手看家護院？」</p>
+                    <p>身旁的蘇晚照換了一身利落的深青色夜行衣，長髮束成高馬尾，少了幾分白日的清冷藥師氣，多了幾分英氣與幹練。她從腰間摸出一隻小巧的青銅羅盤，盤面上的磁針正微微顫抖著指向繡坊後院。</p>
+                    <p>「不僅有高手，還有極重的陰寒藥氣與墨玉磁場。」蘇晚照低聲道，「那股氣味，跟我在紙傀儡骨灰裡驗出的一模一樣。源頭在後院那座沒有窗戶的『染布閣』。」</p>
+                    <p>沈硯嘴角一勾，眼中燃起熾熱的戰意：「好！既然找對了地方，咱們就去給這黑心繡坊開開張！」</p>
+
+                    <p>兩人藉著夜色掩護，身形如兩片落葉般悄無聲息地翻過高牆，避開前院暗哨，直撲後院「染布閣」。</p>
+                    <p>推開沉重的雕花木門，一股刺鼻的紫草染料味混合著淡淡的血腥氣撲面而來。閣內空曠幽暗，幾十匹大紅雲錦如血瀑般從房樑垂落，在穿堂風中輕輕搖曳，宛如無數具懸樑自盡的紅衣鬼影。</p>
+                    <p>蘇晚照舉起特製的琉璃火摺子，微弱的火光照亮了正中央的一張紫檀木案几。案几上，整整齊齊地擺放著三雙尚未完工的大紅繡花鞋——鞋面上用金縷蠶絲繡著並蒂蓮，而鞋底卻塗滿了暗紫色的黏稠藥膏！</p>
+                    <p>「『<span class="lore-term" onclick="showLore('墨玉引', this)">墨玉引</span>』！」蘇晚照瞳孔驟縮，迅速戴上天蠶絲手套，用銀針挑起一點鞋底藥膏，「這是『陰陽閣』的獨門邪藥！用『天山』絕壁所產的西域墨玉磨粉，混入『迷魂散』與『引魂香』熬製而成。新娘只要穿上這雙繡花鞋，不出三日便會魂魄離體、任人擺布，正是紙轎上門勾魂的最佳時刻！」</p>
+                    <p>「難怪『趙府』護衛連反抗的機會都沒有，原來新娘自己早就被這雙鞋迷了心智！」沈硯眼神一寒，伸手在紫檀木案几底部摸索了片刻，指尖忽然觸到一處微凸的木雕蓮花，「晚照，退後三步！」</p>
+                    <p>話音未落，沈硯猛地按動蓮花機關。</p>
+                    <p>「喀啦啦——」</p>
+                    <p>案几後方的一面紅錦壁畫緩緩向兩側移開，露出一間不足丈許的隱秘暗室。暗室正中的石桌上，供奉著一尊三頭六臂、面目猙獰的青銅邪神像，神像下方壓著一本泛黃的線裝名冊，以及一張繪滿血色符文的羊皮圖譜。</p>
+                    <p>兩人剛踏入暗室半步，頭頂忽然傳來一陣細微的機括彈動聲！</p>
+                    <p>「小心！是『七星絕命毒針』！」蘇晚照反應快到極致，左手猛地拽住沈硯的衣袖向側後方一拉，右手同時揚出三根淬了中和藥液的長銀針，精準無比地打在牆角一處隱蔽的銅鈴上！</p>
+                    <p>「叮鈴——！」</p>
+                    <p>清脆的鈴聲響起，原本已射出半寸的毒針牆竟在千鈞一髮之際硬生生卡死！然而，蘇晚照卻因為方才用力過猛，腳下一滑，整個人向後跌入沈硯懷中。</p>
+                    <p>沈硯下意識伸出右臂，穩穩攬住她纖細卻極具韌性的腰肢。幽暗的密室裡，兩人呼吸相聞，少女身上特有的淡淡苦杏仁與草藥清香瞬間鑽入沈硯鼻息。</p>
+                    <p>蘇晚照耳根微紅，卻依舊維持著「司命醫」的冷靜，迅速撐著他的胸膛站直身子，低聲道：「沈執律，你的手可以鬆開了，這不屬於賞銀的範疇。」</p>
+                    <p>沈硯低笑一聲，眼底閃過一抹溫柔與戲謔：「救命之恩，本官這不是怕蘇司命摔壞了金貴的腦袋麼？」</p>
+
+                    <p>玩笑歸玩笑，兩人目光隨即落向石桌上的名冊與圖譜。</p>
+                    <p>翻開名冊，上面赫然記錄著京城二十四位官家千金的生辰八字，其中三個名字已被硃砂筆重重畫上了血叉，而排在第四個的名字，赫然是——「當朝太傅孫女，林清羽」！</p>
+                    <p>再看那張羊皮圖譜，上面繪著一座巨大的八角祭壇，名為《<span class="lore-term" onclick="showLore('七煞借命陣', this)">七煞借命陣</span>》，陣眼處寫著一行小字：「集七名陰年陰月陰時女子之魂，輔以『朔北』萬骨之煞，可逆天改命、破死生之界，重鑄不滅魔軀。」</p>
+                    <p>「『朔北』萬骨之煞……」沈硯捏著圖譜的手指青筋暴起，胸腔內彷彿有一座壓抑了十年的火山即將噴發，「好一個『陰陽閣』！拿我『朔北』十萬將士的骸骨當陣基，如今又在京城擄掠無辜女子做祭品！」</p>
+                    <p>「誰在那裡？！」</p>
+                    <p>就在此時，暗室外傳來一聲暴喝！緊接著，十幾道黑衣身影破門而入，手持淬毒彎刀，將「染布閣」團團圍住！為首一人臉戴青銅鬼面，氣息陰冷如蛇，顯然是邪教中的頂尖殺手。</p>
+                    <p>「闖入聖壇者，殺無赦！」鬼面殺手冷喝一聲，揮手下令。</p>
+                    <p>十幾名黑衣死士如餓狼般撲殺而來，刀光交織成一張密不透風的死亡大網！</p>
+                    <p>「晚照，護好名冊與圖譜，退到我身後！」</p>
+                    <p>沈硯一聲長嘯，平日裡那副吊兒郎當的模樣蕩然無存，取而代之的是如山嶽般巍峨、如烈火般狂暴的鐵血殺氣！</p>
+                    <p>「鏘——！」</p>
+                    <p>「斷水」短刃再次出鞘！這一次，沈硯不再保留實力，體內秘傳的至陽內家絕學《<span class="lore-term" onclick="showLore('《焚天訣》', this)">《焚天訣》</span>》狂湧灌注刀身——這門昔年「朔北軍」主帥不傳之秘，內力熾熱如烈陽，正是天下一切陰毒傀儡術的天然剋星！漆黑的刀鋒瞬間燃起一層肉眼可見的赤紅烈焰氣浪！</p>
+                    <p>「斷水第二式：燎原！」</p>
+                    <p>沈硯身形化作一道赤黑交織的閃電，不退反進，直接撞入死士陣中！短刃在他手中舞得密不透風，每一次揮斬都伴隨著金鐵交鳴與骨骼碎裂的悶響。三名衝在最前面的死士連慘叫都來不及發出，手中彎刀便被重脊短刃生生劈斷，整個人如斷線風箏般倒飛而出！</p>
+                    <p>鬼面殺手見狀大驚，身形一晃，如鬼魅般繞過正面戰圈，手中兩把峨眉刺悄無聲息地直刺沈硯背後的蘇晚照！</p>
+                    <p>「卑鄙！」蘇晚照眼神一凜，不慌不忙地從袖中甩出一把白色藥粉。「砰」的一聲，白霧炸開，鬼面殺手吸入少許，頓覺雙目刺痛、內力一滯！</p>
+                    <p>就在這電光石火的一瞬，沈硯猛地回身，左手扣住刀柄末端，將「斷水」當作重錘般橫掃而出！</p>
+                    <p>「給我滾！」</p>
+                    <p>狂暴的刀氣轟然炸裂，鬼面殺手舉刺格擋，卻被那股千鈞巨力震得虎口崩裂、面具碎了一半，一口鮮血噴湧而出。他見勢不妙，不敢戀戰，猛地擲出一顆煙霧彈，借著濃煙撞破窗戶逃之夭夭。</p>
+                    <p>外圍其餘死士見首領重傷逃遁，頓時軍心大亂，被沈硯三下五除二盡數斬翻在地。</p>
+                    <p>煙塵散盡，沈硯收刀而立，胸口微微起伏，轉頭看向蘇晚照，咧嘴一笑：「蘇司命，剛才那一手藥粉撒得漂亮，這配合，簡直天衣無縫！」</p>
+                    <p>蘇晚照拍了拍衣袖上的灰塵，清冷的眸子裡難得泛起一絲笑意：「少貧嘴。鬼面殺手逃走前，我已經在他身上灑了『追魂螢粉』。而且這西域墨玉的來源，京城裡只有一個地方有賣。」</p>
+                    <p>「哪裡？」</p>
+                    <p>「『永安坊』地下三丈——『奉天京鬼市』！」</p>
+                `
+            },
+            {
+                id: 4,
+                title: "第四章：鬼市燈火夜驚魂",
+                wordCount: "2,280 字",
+                summary: "兩人帶著線索潛入魚龍混雜的地下『鬼市』追查西域墨玉商賈，卻在鬼市深處意外撞見朝廷最高權力機構的秘密特使，十年前的驚天黑幕初現端倪...",
+                content: `
+                    <p>「大梁」京城有兩張面孔。</p>
+                    <p>白日裡是禮法森嚴、鐘鳴鼎食的天子腳下；到了三更半夜，在「永安坊」廢棄古井下方的地下暗渠深處，便會亮起無數盞幽綠色的紙燈籠——這便是三教九流匯聚、黑吃黑的地下黑市：「鬼市」。</p>
+                    <p>「鬼市」規矩：入市者必戴面具，不問來歷，只認銀錢與以物易物。</p>
+                    <p>丑時剛過，兩道戴著粗陋木雕鬼臉面具的身影，順著潮濕的石階步入了這座地下迷宮。</p>
+                    <p>通道兩側擺滿了大大小小的地攤，有賣前朝盜墓出來的青銅冥器，有賣江湖禁藥與人皮面具，甚至還有披著黑斗篷的異域胡商在低聲兜售西域奇珍。空氣中瀰漫著潮濕的霉味、劣質煙草味與血腥氣。</p>
+                    <p>「跟緊我，這裡魚龍混雜，連朝廷通緝的江洋大盜都敢在這裡大搖大擺地喝茶。」沈硯壓低嗓音，手始終虛按在藏於大氅下的「斷水」刀柄上，另一隻手則自然地護在蘇晚照身側。</p>
+                    <p>蘇晚照微微頷首，目光銳利地掃視著兩側攤位。很快，她的視線停留在「鬼市」最深處一間掛著「西域珍寶閣」黑幡的石窟前。</p>
+                    <p>石窟櫃檯上，正擺放著幾塊未經雕琢、散發著暗紫色幽光的原石——正是西域墨玉！</p>
+                    <p>兩人對視一眼，緩步走上前去。櫃檯後坐著一個身材矮小、雙眼精明的胡人商賈，正撥弄著一柄純金算盤。</p>
+                    <p>「掌櫃的，這墨玉怎麼賣？」沈硯故意捏著嗓子，裝出一副暴發戶的粗豪腔調，隨手從懷裡摸出一錠十兩重的官銀往櫃檯上一拍，「全京城就屬這玩意兒邪門，我家老爺最近睡眠不好，正缺幾塊鎮宅！」</p>
+                    <p>胡商瞥了一眼銀子，皮笑肉不笑地搖搖頭：「客官，這西域墨玉產自『天山』絕壁，極難開採。十兩銀子，連一兩墨玉粉都買不到。更何況，小店這批貨，前幾日剛被一位大主顧包圓了。」</p>
+                    <p>「包圓了？」沈硯身體微微前傾，壓低聲音，「誰這麼大手筆？本公子出雙倍價錢，你給指條明路，這銀子就是你的。」</p>
+                    <p>胡商猶豫了一下，目光貪婪地盯著那錠官銀，左右張望了一番，才湊近低聲道：「看在銀子的份上，告訴你也無妨。那位主顧出手極闊綽，一次買走了三百斤墨玉，付的全是『內廷造辦處』鑄造的金葉子！而且……他身上有股很濃的檀香與藥味，身邊跟著幾個武功高強的死士。」</p>
+                    <p>「內廷造辦處」的金葉子！</p>
+                    <p>沈硯與蘇晚照心中同時劇震！「內廷造辦處」專供皇室與極少數一品大員，尋常江湖邪教就算再有錢，也絕不可能擁有內廷特製的金葉子！</p>
+                    <p>這意味著，「玲瓏繡坊」背後的邪教「陰陽閣」，極有可能與當朝高官甚至皇室中人勾結在一起！</p>
+
+                    <p>「他們往哪邊去了？」蘇晚照冷聲追問。</p>
+                    <p>胡商剛要開口，眼角餘光忽然瞥見石窟外走過的一隊黑衣人，臉色瞬間嚇得慘白如紙，一把將櫃檯上的銀子推回沈硯懷裡，連連擺手：「我不認識！什麼都不知道！兩位客官快走，小店打烊了！」</p>
+                    <p>沈硯眼神一凜，不動聲色地拉著蘇晚照退入旁邊一條陰暗的石縫之中，收斂起全身氣息。</p>
+                    <p>只見石窟外的「鬼市」主道上，緩緩走來一行五人。為首一人身著月白色錦袍，頭戴玉冠，臉上戴著一張純銀打造的無面面具，舉手投足間透著一股久居上位者的威嚴與陰鷙。而跟在他身後的四名隨從，腰間雖未佩官刀，但行走間步伐整齊劃一、殺氣內斂——分明是軍中精銳死士！</p>
+                    <p>更令蘇晚照呼吸一滯的是，那名銀面人的衣袖下襬處，正隱隱閃爍著幾點極其微弱的幽綠螢光——正是她方才撒在鬼面殺手身上的「追魂螢粉」！</p>
+                    <p>「是他……」蘇晚照用只有兩人能聽見的氣音說道，「那個鬼面殺手逃出來後，第一時間去見了這個人！」</p>
+                    <p>沈硯雙眼微眯，死死盯著那名銀面人的背影。不知為何，他總覺得這人的身形與步態，有種說不出的熟悉感。</p>
+                    <p>銀面人在胡商攤位前停下，淡淡開口，聲音經過內力刻意改變，顯得沙啞低沉：「東西都處理乾淨了嗎？」</p>
+                    <p>胡商戰戰兢兢地跪在地上磕頭：「回、回大人，所有帳目都已燒毀，絕不會留下任何把柄！」</p>
+                    <p>「很好。」銀面人冷哼一聲，從袖中取出一塊雕刻著雙頭蛇圖騰的玄鐵令牌，隨手拋給身旁的隨從，「傳令給『陰陽閣』的大祭司，『鎮夜司』那群嗅覺靈敏的瘋狗已經咬上來了。加快祭祀進度，三日之後月圓之夜，必須拿下太傅孫女林清羽，湊齊七陰女之魂！只要大陣一成，十年前『朔北』埋下的那十萬具『白骨精兵』，便能徹底為本座所用！」</p>
+
+                    <p>轟——！</p>
+                    <p>這句話如同一道九天驚雷，狠狠劈在沈硯的腦海之中！</p>
+                    <p>十年前，「朔北」十萬大軍根本不是戰死，也不是投降，而是被這群喪心病狂的畜生用邪術煉成了所謂的「白骨精兵」？！</p>
+                    <p>沈硯雙目瞬間赤紅如血，體內壓抑到極致的殺意幾乎要破體而出！他死死咬住牙關，嘴角甚至滲出了一絲鮮血，才強行忍住沒有當場拔刀衝出去。</p>
+                    <p>蘇晚照察覺到沈硯身體的劇烈顫抖，心中猛地一痛。她伸出微涼的手掌，緊緊握住了沈硯按在刀柄上那隻青筋暴起的手，用眼神示意他冷靜——對方有四名頂尖死士，且在暗處不知還有多少埋伏，此刻硬拼絕非上策。</p>
+                    <p>感受著掌心傳來的溫度，沈硯深吸一口氣，強行壓下翻湧的血氣，對蘇晚照微微點頭。</p>
+                    <p>銀面人交代完畢，轉身便欲離開「鬼市」。然而就在他轉身的剎那，「鬼市」通道盡頭的火把光芒恰好照亮了他的側頸——在銀面具與衣領的縫隙之間，赫然露出一道三寸長的月牙形舊刀疤！</p>
+                    <p>看到那道刀疤的瞬間，沈硯如遭雷擊，整個人僵在原地！</p>
+                    <p>那道月牙形刀疤，他這輩子死都不會忘記！十年前他父親出征「朔北」前，曾與朝中一位摯友把酒言歡，當時那位摯友為了替父親擋下刺客一刀，側頸上便留下了這道一模一樣的月牙刀疤！</p>
+                    <p>那個人，正是當今「大梁」內廷權傾朝野的樞密使——裴無咎！</p>
+                    <p>「原來……是你……」沈硯從牙縫裡擠出這幾個字，眼底的寒芒彷彿能將整座地下「鬼市」徹底凍結。</p>
+                    <p>當朝樞密使勾結魔道邪教「陰陽閣」，十年前坑殺十萬「朔北」將士，十年後又在京城擄掠官家千金布下《七煞借命陣》！</p>
+                    <p>「晚照，走！」沈硯拉起蘇晚照，悄無聲息地退入陰影深處，眼中燃燒著前所未有的烈焰：「距離月圓之夜還有三天，裴無咎想拿太傅孫女祭陣？本執律偏要掀翻他的祭壇，砍斷他的狗頭！」</p>
+                `
+            },
+            {
+                id: 5,
+                title: "第五章：太傅府的替身新娘",
+                wordCount: "2,390 字",
+                summary: "距離月圓之夜僅剩三日，沈硯與蘇晚照夜入太傅府設局。為引出陰陽閣真正巢穴，蘇晚照毅然披上鳳冠霞帔充當誘餌，兩人於花燭夜前夕展現深厚羈絆...",
+                content: `
+                    <p>「奉天京」東城，「文淵閣太傅府」。</p>
+                    <p>朱門高牆，石獅威嚴。作為三朝帝師林太傅的府邸，這裡平日裡書香門第、戒備森嚴，然而此刻後院的「聽雨軒」內，卻籠罩著一層揮之不去的壓抑氣氛。</p>
+                    <p>距月圓之夜僅剩最後兩個時辰。</p>
+                    <p>內室銅鏡前，蘇晚照正端坐於妝台之前。她卸下了平日裡素淨的藥師袍，換上了一襲由大紅雲錦裁製、金線繡滿百鳥朝鳳圖騰的絕美嫁衣，如雲青絲高高挽起，戴上垂著珍珠流蘇的赤金鳳冠。</p>
+                    <p>燭火搖曳，映照著她清冷絕美的臉龐，少了几分停屍房裡的冰霜氣息，多了幾分驚心動魄的明豔與端莊。</p>
+                    <p>真正的太傅孫女林清羽，此刻已被陸九斤率領「鎮夜司」精銳暗中護送至皇城地底的「鎮夜司天牢」秘室藏匿，而坐在這裡等待紙轎上門的，正是「鎮夜司」首席「司命醫」——蘇晚照！</p>
+                    <p>「咚咚。」</p>
+                    <p>房門被輕輕推開，沈硯大步走了進來。他今日也換了一身暗紅色的「執律使」錦衣，腰間依舊佩著那柄漆黑如墨的重身短刃「斷水」。當他目光落在銅鏡前的蘇晚照身上時，向來嘴貧的沈執律竟然罕見地愣住了半息。</p>
+                    <p>「怎麼？本姑娘這身打扮，很像剛從停屍房裡爬出來的？」蘇晚照透過銅鏡瞥了他一眼，語氣依舊清冷毒舌，耳根卻不易察覺地染上了一層薄紅。</p>
+                    <p>沈硯回過神來，摸了摸鼻子，大步走到她身後，低頭看著鏡中並肩而立的兩人——一襲大紅嫁衣，一身暗紅官袍，竟像極了拜堂成親的新婚夫婦。</p>
+                    <p>「蘇司命這話可就折煞自己了。」沈硯嘴角勾起一抹溫柔而認真的弧度，俯下身，從懷裡取出一枚雕刻著「鎮夜司」暗紋的玄鐵平安扣，親自替她系在腰間的紅綢帶上，「京城裡那些世家千金加起來，也不及咱們『司命醫』半分風華。不過……今晚這趟渾水極凶險，這枚『<span class="lore-term" onclick="showLore('玄鐵引', this)">玄鐵引</span>』裡藏著『鎮夜司』特製的響箭機關，一旦遇到我來不及趕到的危險，立刻捏碎它，三里內的『鎮夜司』暗哨皆會循煙而至。」</p>
+                    <p>指尖無意間擦過蘇晚照的腰側，帶著男子掌心獨有的溫熱與厚實繭意。蘇晚照微微一顫，垂下眼簾看著腰間那枚冰冷卻沉甸甸的玄鐵扣，低聲道：「沈執律，『陰陽閣』的大祭司絕非尋常江湖術士，你我此去一明一暗，你若敢為了逞英雄把命丟在那裡，我可不會替你收屍。」</p>
+                    <p>「放心，我這條命還要留著幫你試毒、給你當藥童呢，閻王爺不敢收。」沈硯直起身子，眼底寒光一閃，語氣瞬間變得冷冽如刀，「子時將至，他們該來了。」</p>
+
+                    <p>話音剛落，窗外原本明亮的圓月，忽然被一團詭異的烏雲遮蔽！</p>
+                    <p>「太傅府」外牆之外，三更鼓聲尚未敲響，一陣陰森淒厲的嗩吶聲便如鬼魅般穿透夜幕，直鑽入耳膜！</p>
+                    <p>「嗚——哇——嗚——」</p>
+                    <p>嗩吶聲帶著某種蠱惑人心的邪異音律，守在院外的十幾名「太傅府」家丁甚至連哼都沒哼一聲，便兩眼翻白、直挺挺地軟倒在地。</p>
+                    <p>緊接著，「聽雨軒」的雕花木窗無風自動，「砰」地一聲向兩側彈開！一股濃郁得令人作嘔的「引魂香」伴隨著陰寒黑霧湧入室內！</p>
+                    <p>「來了！」沈硯眼神一凜，身形如鬼魅般一晃，悄無聲息地隱入房樑陰影之中，全身氣息收斂得如同枯木死灰。</p>
+                    <p>蘇晚照則立刻配合地閉上雙眼，頭顱微微低垂，雙手交疊放在膝上，裝出一副被迷香徹底攝去魂魄的木訥模樣，實則早已服下自製的「清心解毒丹」，呼吸平穩至極。</p>
+                    <p>窗外黑霧翻湧，四名身穿大紅吉服、關節發出「喀喀」竹木摩擦聲的紙人轎夫，竟直接踏空而行，抬著那頂懸掛白骨宮燈的血紅花轎飄落於庭院之中！</p>
+                    <p>紙轎簾幕自動掀起，兩名紙人傀儡僵硬地走進內室，伸出枯瘦如柴、覆滿桑皮紙的雙手，一左一右架起蘇晚照的胳膊，將她「請」入了花轎之中。</p>
+                    <p>轎簾落下，嗩吶再起！八名紙人抬起花轎，腳不沾地地騰空而起，化作一道血紅色的殘影，朝著「奉天京」西北方向疾馳而去！</p>
+                    <p>而在花轎後方十丈之外的夜空屋脊上，一道暗紅身影如蒼鷹逐兔般緊隨其後——正是沈硯！</p>
+                    <p>他順著蘇晚照沿途暗中彈出的無色「螢光藥露」氣息，在錯落有致的京城屋脊間飛掠如風，心中殺意沸騰：「西北方向……那是皇城之外的荒山『鬼哭崖』！好一個『陰陽閣』，竟把祭壇設在了距離皇城不到二十里的禁地之中！」</p>
+                `
+            },
+            {
+                id: 6,
+                title: "第六章：月圓血祭・斷水出鞘",
+                wordCount: "2,450 字",
+                summary: "花轎直抵鬼哭崖底的『七煞借命陣』總壇！面對陰陽閣大祭司與數十具白骨死士，沈硯單刀赴會、焚天烈焰破邪陣，與蘇晚照聯手迎戰幕後黑手...",
+                content: `
+                    <p>「鬼哭崖」底，終年不見天日。</p>
+                    <p>這座位於「奉天京」西北二十里的深淵峽谷，此刻卻被數百盞幽綠色的白骨燈籠照得亮如白晝。</p>
+                    <p>峽谷正中央，赫然矗立著一座由無數森白人骨與黑曜石壘成的巨大八角祭壇！祭壇七個方位上，分別立著七根刻滿血色咒文的青銅巨柱，其中六根柱子上，已經各自綁著一名身穿大紅嫁衣、雙目緊閉的昏迷女子——正是此前京城失蹤的兵部侍郎千金趙婉兒等人！</p>
+                    <p>祭壇最高處，站著一名身披黑底金紋祭司長袍、頭戴三眼青銅面具的枯瘦老者。在他身旁，那位在「鬼市」出現過的銀面人（樞密使裴無咎）正負手而立，冷冷俯瞰著下方。</p>
+                    <p>「第七位陰女已到！吉時已至，起陣！」三眼祭司發出夜梟般刺耳的狂笑，手中白骨法杖重重頓地！</p>
+                    <p>八名紙人轎夫抬著花轎落在第七根青銅柱前，掀開轎簾，正要將裡面的「林清羽」拖出來綁上祭柱——</p>
+                    <p>「嗤——！」</p>
+                    <p>兩道寒光驟然自花轎內暴射而出！兩根淬滿劇毒的七寸金針，精準無比地刺入兩名紙人轎夫的眉心命門！那兩具紙傀儡瞬間發出悽厲哀嚎，轟然自燃成兩團火球！</p>
+                    <p>與此同時，紅蓋頭被一把掀飛，蘇晚照身披大紅嫁衣縱身躍出花轎，左手銀針如暴雨梨花般傾瀉而出，逼退其餘紙人，右手迅速從袖中甩出三顆「霹靂毒煙彈」砸向祭壇陣眼！</p>
+                    <p>「轟隆——！」</p>
+                    <p>濃烈的紫黑色毒煙瞬間在祭壇中央炸開，將原本運轉的血色符文硬生生衝散了大半！</p>
+                    <p>「『鎮夜司』的狗賊？！竟敢調包新娘！」三眼祭司怒喝一聲，白骨法杖一揮，一道陰寒黑氣將毒煙震散，隨即指向蘇晚照，「殺了這個賤人，抽她的魂魄一樣能代替七陰女祭陣！」</p>
+                    <p>「吼——！」</p>
+                    <p>祭壇四周的陰影裡，突然爬出三十幾具渾身披著殘破「大梁」軍甲、眼眶中跳動著幽綠鬼火的「白骨死士」！他們手持鏽跡斑斑的戰刀，發出野獸般的低吼，如潮水般朝蘇晚照撲殺而來！</p>
+                    <p>看著那些鎧甲上熟悉的「朔北軍」徽記，蘇晚照心中一凜，正欲引爆懷中備用的烈性火藥——</p>
+                    <p>「想動我『鎮夜司』的『司命醫』？問過本執律手裡的刀沒有！」</p>
+                    <p>一聲如九天驚雷般的暴喝自懸崖半空炸響！</p>
+                    <p>只見一道暗紅色的流光如隕星墜地，帶著摧枯拉朽的狂暴氣浪，轟然砸落在蘇晚照身前！氣浪翻滾，直接將衝在最前面的七八具白骨死士震得骨骼碎裂、倒飛而出！</p>
+                    <p>煙塵散盡，沈硯手持重身短刃「斷水」，如一尊不可撼動的戰神般穩穩擋在蘇晚照身前！</p>
+                    <p>「沒傷著吧？」沈硯頭也不回，聲音低沉卻透著令人無比安心的力量。</p>
+                    <p>蘇晚照看著他寬闊挺拔的背影，清冷的唇角微微揚起，背起藥箱與他背靠背站定：「這點小場面，還難不倒本司命。左邊那群白骨傀儡交給我用藥火封住，右邊那個老怪物交給你！」</p>
+                    <p>「正合我意！」</p>
+                    <p>沈硯雙目赤紅如火，體內《焚天訣》運轉到極致！他望著祭壇高處那位負手而立的銀面人，又看了看四周被邪術操控的昔日「朔北」同袍遺骸，胸腔中積壓了十年的怒火在這一刻徹底爆發！</p>
+                    <p>「鏘——！」</p>
+                    <p>「斷水」短刃發出一聲震耳欲聾的龍吟！漆黑刀身上燃起丈許高的赤紅烈焰，將整座陰暗的「鬼哭崖」映照得如同白晝！</p>
+                    <p>「焚天・斷水第三式——烈陽照雪！」</p>
+                    <p>沈硯腳踏七星步，整個人化作一輪燃燒的烈日，一刀橫斬而出！</p>
+                    <p>一道半月形的赤紅刀罡撕裂空氣，帶著至剛至陽的毀滅氣息，所過之處，陰邪黑霧如冰雪般消融，十幾具白骨死士連慘叫都來不及發出，便在烈焰刀罡中化作飛灰，徹底解脫安息！</p>
+                    <p>三眼祭司臉色劇變，急忙舉起白骨法杖，口中唸動邪咒，在身前凝聚出一面血色骷髏盾牌！</p>
+                    <p>「轟——！！」</p>
+                    <p>烈焰刀罡重重劈在骷髏盾牌之上，震耳欲聾的巨響在峽谷中迴盪！骷髏盾牌僅支撐了半息便轟然炸裂，三眼祭司被殘餘刀氣震得吐血倒飛，重重撞在青銅巨柱上，胸口留下一道焦黑的深可見骨刀傷！</p>
+                    <p>「廢物！」祭壇高處的銀面人終於動了。他眼神陰鷙至極，緩緩抬起右手，從袖中抽出一柄軟如靈蛇的銀色長劍，聲音沙啞冰冷，「沒想到區區一個『鎮夜司』七品『執律使』，竟練成了失傳已久的《焚天訣》……留你不得！」</p>
+                    <p>銀面人話音未落，身形已如鬼魅般俯衝而下，銀劍化作漫天寒星，直刺沈硯咽喉！一場關乎十年前血仇與「大梁」國運的巔峰對決，在月圓血祭之夜正式拉開帷幕！</p>
+                `
+            },
+            {
+                id: 7,
+                title: "第七章：銀面交鋒・同心破局",
+                wordCount: "2,620 字",
+                summary: "沈硯硬撼內廷樞密使裴無咎，至陽刀法對決陰毒軟劍。千鈞一髮之際，蘇晚照施展蘇家秘傳金針助陣，兩人同心摧毀『七煞借命陣』...",
+                content: `
+                    <p>「叮叮叮叮——！」</p>
+                    <p>「鬼哭崖」底，金鐵交鳴之聲如驟雨打芭蕉般炸響，火花在幽暗的峽谷中四濺飛射！</p>
+                    <p>銀面人手中的軟劍宛如一條通體銀白的毒蛇，劍身在內力催動下竟能隨意彎曲折轉，刁鑽無比地繞過「斷水」厚重的刀脊，直刺沈硯肋下「期門穴」！</p>
+                    <p>「這是……失傳已久的禁宮絕學『<span class="lore-term" onclick="showLore('玄陰繞指柔', this)">玄陰繞指柔</span>』！」沈硯眼神一凜，腳下踩著「朔北軍」戰陣中的「踏雪無痕」步法急退三步，手中重刃「斷水」反手一撩，赤紅刀氣將銀劍震偏半寸，「嘶啦」一聲，胸前錦衣仍被劍氣劃開一道口子，一縷森寒刺骨的陰毒內勁順著傷口直往心脈鑽去！</p>
+                    <p>「好陰毒的劍氣！」沈硯悶哼一聲，只覺半邊身子瞬間覆上一層白霜，經脈運轉竟慢了三分！</p>
+                    <p>銀面人眼底閃過一抹殘忍的笑意，身形如鬼魅般貼身而上，銀劍化作七道虛影，封死了沈硯所有退路：「『鎮夜司』的小小『執律使』，能逼本座使出『玄陰繞指柔』，你足以自傲了！去死吧！」</p>
+                    <p>「想殺他，先問過我手中的針！」</p>
+                    <p>一聲清喝驟然響起！</p>
+                    <p>原來另一側的蘇晚照早已用特製「化骨藥水」融斷了青銅柱上的鐵鏈，將昏迷的趙婉兒等六位千金推入安全石壁之後，隨即飛身掠至戰圈外圍。她見沈硯左肩凝霜、步法微滯，立刻從藥囊中抽出三根三寸長的赤金細針！</p>
+                    <p>「沈硯，屏息凝神，守住膻中穴！」</p>
+                    <p>蘇晚照玉腕輕抖，三根金針化作三道流光，精準無比地刺入沈硯背後的「靈台」、「神道」、「至陽」三大死穴——這正是「太醫院」鎮院絕學「<span class="lore-term" onclick="showLore('太乙渡厄針', this)">太乙渡厄針</span>」，以金針渡穴之法強行激發人體至陽血氣，專破天下一切陰寒內傷！</p>
+                    <p>「轟——！」</p>
+                    <p>三根金針入體的瞬間，沈硯只覺一股滾燙如岩漿般的暖流自脊椎轟然炸開，瞬間將體內盤踞的玄陰寒氣衝得煙消雲散！他雙目精光暴漲，仰天發出一聲震動山谷的長嘯！</p>
+                    <p>「晚照，好針法！裴無咎，接我這一刀！」</p>
+                    <p>聽到「裴無咎」三個字，銀面人瞳孔驟然收縮成針尖大小，手中銀劍第一次出現了一絲微不可察的紊亂：「你……你竟認得本座？！」</p>
+                    <p>高手過招，半息破綻便是生死之別！</p>
+                    <p>沈硯雙手緊握「斷水」刀柄，體內《焚天訣》第九重內力毫無保留地傾瀉而出，漆黑短刃竟發出嗡嗡顫鳴，刀身周圍的空氣被高溫炙烤得劇烈扭曲！</p>
+                    <p>「焚天・斷水第四式——星火燎原・破軍！」</p>
+                    <p>一刀劈下，宛如九天銀河傾瀉，赤紅烈焰刀罡化作一頭咆哮的火麒麟，張開巨口吞向銀面人！</p>
+                    <p>銀面人駭然失色，急忙將畢生內力灌注銀劍，在身前舞出一面密不透風的銀色光盾！</p>
+                    <p>「轟隆隆——！！」</p>
+                    <p>驚天動地的巨響在「鬼哭崖」底炸開！銀色光盾僅支撐了一瞬便寸寸碎裂，銀面人臉上的純銀面具「咔嚓」一聲裂成兩半，一口逆血噴出，整個人如斷線風箏般倒飛出十幾丈，重重砸在祭壇邊緣！</p>
+                    <p>「大祭司，快引爆陣眼！不能讓『鎮夜司』拿到名冊！」銀面人顧不得擦去嘴角血跡，抓起地上那塊半碎的銀面具遮住臉龐，身形化作一道黑煙，借著崖壁藤蔓飛速朝懸崖頂端遁逃！</p>
+                    <p>「想走？留下吧！」沈硯正欲提刀追擊，祭壇中央卻傳來一陣令人毛骨悚然的邪笑！</p>
+                    <p>只見重傷吐血的三眼祭司竟爬到了《七煞借命陣》的陣眼中央，他瘋狂地將自己的心頭血噴在青銅邪神像上，嘶聲吼道：「以我殘軀，祭獻邪神！就算陣法未成，也要拉你們這對狗男女一起下地獄！」</p>
+                    <p>整座八角祭壇瞬間亮起刺眼的血紅光芒，大地劇烈震動，頭頂懸崖巨石紛紛崩落！</p>
+                    <p>「不好，他要引爆地脈陰火！晚照，我來劈碎陣眼，你帶那六位姑娘退入『玄鐵引』煙霧區！」沈硯大喝一聲，反身一躍而起，人刀合一化作一道赤紅流星，自半空筆直俯衝而下，重重劈向青銅邪神像的頭頂！</p>
+                    <p>「給我碎——！」</p>
+                    <p>「斷水」重刃帶著千鈞雷霆之勢，一刀將青銅邪神像連同三眼祭司一劈為二！</p>
+                    <p>「喀嚓——轟！」</p>
+                    <p>陣眼被毀，狂暴的血色符文瞬間反噬潰散，化作漫天火星熄滅。與此同時，峽谷上方傳來整齊劃一的喊殺聲與號角聲——陸九斤帶著上百名「鎮夜司」精銳順著「玄鐵引」的磷火響箭訊號，終於及時趕到！</p>
+                `
+            },
+            {
+                id: 8,
+                title: "第八章：餘燼與新途（第一卷終）",
+                wordCount: "2,480 字",
+                summary: "雨夜紙轎案徹底告破，沈硯兌現承諾分予蘇晚照七成賞銀。兩人在京城夜色中並肩夜飲，情感悄然升溫；而從祭壇搜出的一枚神秘木牌，卻將矛頭指向了西南『蜀道』...",
+                content: `
+                    <p>三日後，「奉天京」風和日麗。</p>
+                    <p>肆虐京城半月之久的「雨夜紙轎案」徹底告破。兵部侍郎千金趙婉兒等六位官家小姐悉數平安歸家，太傅府更是安然無恙。「鎮夜司」雷霆出擊、蕩平「鬼哭崖」邪教巢穴的消息傳遍朝野，一時間滿城百姓拍手稱快。</p>
+                    <p>「鎮夜司」偏廳內，氣氛卻與外頭的肅穆截然不同。</p>
+                    <p>沈硯正翹著二郎腿坐在太師椅上，面前擺著三個沉甸甸的紅木托盤，裡面整整齊齊碼著三百兩雪花官銀——這回大司命說話算話，一文錢都沒扣！</p>
+                    <p>「一、二、三……整整三百兩！」沈硯笑得見牙不見眼，隨後極其肉痛地撥出兩百一十兩推到對面，「蘇司命，本執律向來說話算話，說好七成就是七成，一兩不少！」</p>
+                    <p>蘇晚照今日換回了一襲素雅的月白藥師裙，青絲如瀑，清冷的眉眼在陽光下柔和了許多。她看了一眼桌上的銀子，並未立刻伸手去拿，反而從袖中取出一只白瓷小瓶放在桌上：「『太乙渡厄針』雖逼出了你體內的玄陰寒氣，但強行催動內力仍傷了幾分肺腑。這瓶『九轉護心丹』每日一粒，連服七日，算從賞銀裡扣十兩。」</p>
+                    <p>沈硯一愣，隨即哈哈大笑，拿起瓷瓶在手裡拋了拋：「好！蘇司命的藥，別說十兩，就是一百兩本官也買！」</p>
+                    <p>一旁的陸九斤啃著大肉包子，含糊不清地插嘴道：「老大，蘇司命，你們倆現在怎麼看怎麼像咱們『長樂坊』街頭那對開醫館的小夫妻，一個負責抓藥算帳，一個負責在門口舞刀弄棒招攬生意……」</p>
+                    <p>「陸九斤，你這個月的茶水錢是不是不想要了？」</p>
+                    <p>「陸巡夜，你昨晚偷吃我藥房裡的甘草乾，是不是想試試『三日風流散』的滋味？」</p>
+                    <p>兩人幾乎同時開口，語氣默契得令人發笑。陸九斤嚇得一縮脖子，抱著包子一溜煙跑出了偏廳。</p>
+
+                    <p>笑鬧過後，廳內的氣氛漸漸沉靜下來。</p>
+                    <p>沈硯收起臉上的嬉笑，神色變得凝重而深邃。他從懷裡取出一塊被烈焰燻得焦黑、卻依舊完好無損的深褐色木牌，輕輕放在紫檀木桌上。</p>
+                    <p>「這是昨晚清理『鬼哭崖』祭壇廢墟時，從三眼祭司貼身暗袋裡搜出來的。」沈硯低聲道，「『聽風樓』的老先生看過了，這塊牌子名叫『<span class="lore-term" onclick="showLore('天機木牌', this)">天機木牌</span>』，是用西南深山裡特有的千年雷擊沉香木所製。」</p>
+                    <p>蘇晚照拿起木牌仔細端詳，只見木牌正面雕著一朵詭異的無面人臉，背面則刻著一個極小的古篆「蜀」字，木紋縫隙裡還殘留著一絲極淡的特殊藥油氣味。</p>
+                    <p>「這是『蜀道』一帶秘傳的『畫皮油』。」蘇晚照秀眉微蹙，清冷的眼眸中閃過一絲銳光，「看來，樞密使裴無咎在京城的《七煞借命陣》雖然被我們毀了，但他在『蜀道』還有另一處更隱秘的據點。而且，十年前『朔北』大軍失蹤案的軍餉與兵器帳冊，極有可能就藏在『蜀道』的『天機閣』分舵之中！」</p>
+                    <p>沈硯站起身，走到窗前，望著皇城深處那座巍峨的樞密院方向，眼底寒芒閃爍。</p>
+                    <p>如今裴無咎身受重傷，短時間內絕不敢在京城輕舉妄動，但這老狐狸權傾朝野，沒有鐵證之前，連皇帝也輕易動他不得。想要替父親與十萬「朔北」英魂洗刷冤屈、將裴無咎徹底釘死在罪柱之上，他們必須主動出擊，前往西南「蜀道」找出那份足以顛覆朝堂的鐵證！</p>
+                    <p>「大司命已經批了密令，三日之後，命我以『鎮夜司』巡察使的身份南下『蜀道』，暗查江湖邪派『畫皮門』。」沈硯轉過身，目光灼灼地看著蘇晚照，嘴角揚起一抹既痞氣又真誠的笑意，「不過嘛，此去『蜀道』山高水險、奇毒遍地，本執律這三腳貓的醫術可應付不來。不知『鎮夜司』大名鼎鼎的『司命醫』蘇姑娘，願不願意陪沈某走這一趟？」</p>
+                    <p>夕陽的餘暉透過雕花窗欞灑進廳堂，為少年的輪廓鍍上一層溫暖的金邊。</p>
+                    <p>蘇晚照靜靜地看著眼前這個看似玩世不恭、實則一肩扛起十萬英魂血債的男子，清冷如孤月的眼眸裡，彷彿有冰雪悄然融化，映出一片星河璀璨。</p>
+                    <p>她微微揚起下巴，將桌上那兩百兩官銀收進藥箱，淡淡道：「既然沈執律盛情相邀，看在銀子的份上，本司命便勉強護你一路周全吧。」</p>
+                    <p>「一言為定！」</p>
+                    <p>「一言為定。」</p>
+                    <p>京城秋風起，長刀破迷局。屬於沈硯與蘇晚照的熱血傳奇，才剛剛揭開序幕——下一站，西南「蜀道」！</p>
+                    <p style="text-align: center; text-indent: 0; margin-top: 2.5rem; font-weight: bold; opacity: 0.8;">—— 第一卷《雨夜紙轎》・完 ——</p>
+                `
+            }
+        ];
+
+        // State variables
+        let currentChapterIndex = 0;
+        let currentTheme = 'sepia';
+        let currentFontSize = 'base';
+        let savedBookmarkIndex = null;
+        let scrollSaveTimer = null;
+
+        // Font size tailwind class map
+        const fontSizeMap = {
+            'sm': 'text-sm sm:text-base',
+            'base': 'text-base sm:text-lg',
+            'lg': 'text-lg sm:text-xl',
+            'xl': 'text-xl sm:text-2xl'
+        };
+
+        // Initialize on load
+        window.onload = function() {
+            // Load saved bookmark and last reading progress
+            const storedBookmark = localStorage.getItem('zhenyesi_manual_bookmark');
+            if (storedBookmark !== null && !isNaN(parseInt(storedBookmark))) {
+                savedBookmarkIndex = parseInt(storedBookmark);
+            }
+
+            const lastChapter = localStorage.getItem('zhenyesi_last_chapter');
+            const lastScrollY = localStorage.getItem('zhenyesi_last_scroll');
+            const startChapter = (lastChapter !== null && !isNaN(parseInt(lastChapter))) ? parseInt(lastChapter) : 0;
+
+            renderSidebar();
+            renderToc();
+            loadChapter(startChapter, false);
+            updateBookmarkUI();
+            loadSavedNotes();
+
+            // Restore scroll position if resuming previous session
+            if (lastScrollY !== null && !isNaN(parseInt(lastScrollY))) {
+                setTimeout(() => {
+                    window.scrollTo({ top: parseInt(lastScrollY), behavior: 'auto' });
+                }, 100);
+            }
+
+            // Auto-save scroll position while reading on mobile/desktop
+            window.addEventListener('scroll', function() {
+                clearTimeout(scrollSaveTimer);
+                scrollSaveTimer = setTimeout(() => {
+                    localStorage.setItem('zhenyesi_last_scroll', window.scrollY);
+                }, 250);
+            });
+            
+            // Add keyboard navigation (Left/Right arrows)
+            document.addEventListener('keydown', function(e) {
+                if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
+                if (e.key === 'ArrowLeft') prevChapter();
+                if (e.key === 'ArrowRight') nextChapter();
+            });
+
+            // Close lore popup when clicking outside
+            document.addEventListener('click', function(e) {
+                const popup = document.getElementById('lorePopup');
+                if (!popup.classList.contains('hidden') && !popup.contains(e.target) && !e.target.classList.contains('lore-term')) {
+                    closeLorePopup();
+                }
+            });
+        };
+
+        // Interactive Lore Popup Functions
+        function showLore(term, element) {
+            const desc = loreDictionary[term];
+            if (!desc) return;
+
+            const popup = document.getElementById('lorePopup');
+            document.getElementById('lorePopupTitle').innerText = `【${term}】`;
+            document.getElementById('lorePopupDesc').innerText = desc;
+
+            popup.classList.remove('hidden');
+
+            // Position popup near clicked element while staying within viewport
+            const rect = element.getBoundingClientRect();
+            const popupWidth = popup.offsetWidth || 300;
+            const popupHeight = popup.offsetHeight || 120;
+
+            let left = rect.left;
+            if (left + popupWidth > window.innerWidth - 16) {
+                left = window.innerWidth - popupWidth - 16;
+            }
+            if (left < 16) left = 16;
+
+            let top = rect.bottom + 8;
+            if (top + popupHeight > window.innerHeight - 16) {
+                top = rect.top - popupHeight - 8;
+            }
+
+            popup.style.left = `${left}px`;
+            popup.style.top = `${top}px`;
+        }
+
+        function closeLorePopup() {
+            const popup = document.getElementById('lorePopup');
+            if (popup) popup.classList.add('hidden');
+        }
+
+        // Render Sidebar Chapter List & Top Dropdown
+        function renderSidebar() {
+            const listContainer = document.getElementById('sidebarChapterList');
+            const selectTop = document.getElementById('chapterSelectTop');
+            if (!listContainer || !selectTop) return;
+
+            listContainer.innerHTML = '';
+            selectTop.innerHTML = '';
+
+            novelData.forEach((ch, idx) => {
+                // Sidebar item
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left px-3 py-2 rounded-lg transition flex items-center justify-between ${
+                    idx === currentChapterIndex
+                        ? 'bg-sepia-accent text-white dark:bg-red-600 font-bold shadow-sm'
+                        : 'hover:bg-black/10 dark:hover:bg-white/10 font-medium'
+                }`;
+                btn.onclick = () => {
+                    loadChapter(idx);
+                    switchTab('reader');
+                    if (window.innerWidth < 768) toggleSidebar();
+                };
+                btn.innerHTML = `<span class="truncate">${ch.title}</span>`;
+                listContainer.appendChild(btn);
+
+                // Top dropdown option
+                const option = document.createElement('option');
+                option.value = idx;
+                option.text = ch.title;
+                option.className = "bg-sepia-bg text-sepia-text dark:bg-darkmode-card dark:text-darkmode-text";
+                if (idx === currentChapterIndex) option.selected = true;
+                selectTop.appendChild(option);
+            });
+        }
+
+        // Render TOC View
+        function renderToc() {
+            const tocContainer = document.getElementById('tocListContainer');
+            tocContainer.innerHTML = '';
+
+            novelData.forEach((ch, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border hover:border-sepia-accent dark:hover:border-red-500 transition cursor-pointer";
+                card.onclick = () => {
+                    loadChapter(idx);
+                    switchTab('reader');
+                };
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-bold font-serif text-sepia-accent dark:text-red-400">${ch.title}</h3>
+                        <span class="text-xs font-sans px-2 py-0.5 bg-black/5 dark:bg-white/10 rounded">${ch.wordCount}</span>
+                    </div>
+                    <p class="text-sm font-serif opacity-80 mb-3">${ch.summary}</p>
+                    <span class="text-xs font-sans text-sepia-accent dark:text-red-400 font-bold flex items-center">
+                        立即閱讀正文 <i class="fa-solid fa-arrow-right ml-1 text-xs"></i>
+                    </span>
+                `;
+                tocContainer.appendChild(card);
+            });
+        }
+
+        // Load specific chapter into reader view
+        function loadChapter(index, resetScroll = true) {
+            if (index < 0 || index >= novelData.length) return;
+            currentChapterIndex = index;
+
+            // Save auto-progress to localStorage
+            localStorage.setItem('zhenyesi_last_chapter', index);
+            if (resetScroll) {
+                localStorage.setItem('zhenyesi_last_scroll', 0);
+            }
+
+            const ch = novelData[index];
+            document.getElementById('currentChapterTitle').innerText = ch.title;
+            
+            const contentDiv = document.getElementById('novelContent');
+            contentDiv.innerHTML = ch.content;
+            contentDiv.className = `novel-text text-justify ${fontSizeMap[currentFontSize]}`;
+
+            // Update Header Dropdown
+            document.getElementById('chapterSelectTop').value = index;
+
+            // Update Prev/Next Buttons disabled state
+            const isFirst = index === 0;
+            const isLast = index === novelData.length - 1;
+
+            document.getElementById('btnPrevTop').disabled = isFirst;
+            document.getElementById('btnNextTop').disabled = isLast;
+            document.getElementById('btnPrevBottom').disabled = isFirst;
+            document.getElementById('btnNextBottom').disabled = isLast;
+
+            renderSidebar();
+            updateBookmarkUI();
+            if (resetScroll) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Manual Bookmark Functions
+        function toggleBookmark() {
+            if (savedBookmarkIndex === currentChapterIndex) {
+                savedBookmarkIndex = null;
+                localStorage.removeItem('zhenyesi_manual_bookmark');
+            } else {
+                savedBookmarkIndex = currentChapterIndex;
+                localStorage.setItem('zhenyesi_manual_bookmark', currentChapterIndex);
+            }
+            updateBookmarkUI();
+        }
+
+        function jumpToBookmark() {
+            if (savedBookmarkIndex !== null && novelData[savedBookmarkIndex]) {
+                loadChapter(savedBookmarkIndex);
+                switchTab('reader');
+                if (window.innerWidth < 768) toggleSidebar();
+            }
+        }
+
+        function updateBookmarkUI() {
+            const iconTop = document.getElementById('bookmarkIconTop');
+            const textTop = document.getElementById('bookmarkTextTop');
+            const sideBtn = document.getElementById('sideBookmarkBtn');
+            const sideLabel = document.getElementById('sideBookmarkLabel');
+
+            if (iconTop && textTop) {
+                if (savedBookmarkIndex === currentChapterIndex) {
+                    iconTop.className = 'fa-solid fa-bookmark text-sepia-accent dark:text-red-400';
+                    textTop.innerText = '已存書籤';
+                } else {
+                    iconTop.className = 'fa-regular fa-bookmark text-sepia-accent dark:text-red-400';
+                    textTop.innerText = '存書籤';
+                }
+            }
+
+            if (sideBtn && sideLabel) {
+                if (savedBookmarkIndex !== null && novelData[savedBookmarkIndex]) {
+                    sideLabel.innerText = `跳至：${novelData[savedBookmarkIndex].title}`;
+                    sideBtn.disabled = false;
+                    sideBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    sideLabel.innerText = '尚無手動書籤';
+                    sideBtn.disabled = true;
+                    sideBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function nextChapter() {
+            if (currentChapterIndex < novelData.length - 1) {
+                loadChapter(currentChapterIndex + 1);
+            }
+        }
+
+        // Navigation Tabs Switcher
+        function switchTab(tabId) {
+            const views = ['reader', 'toc', 'characters', 'outline', 'notes'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+
+                const sideBtn = document.getElementById(`sideTab-${v}`);
+                if (sideBtn) {
+                    if (v === tabId) {
+                        sideBtn.className = "w-full text-left px-3 py-2.5 rounded-lg font-bold flex items-center space-x-3 bg-black/10 dark:bg-white/15 transition";
+                    } else {
+                        sideBtn.className = "w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition";
+                    }
+                }
+            });
+            
+            const activeView = document.getElementById(`view-${tabId}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            // Update top nav active state
+            const navReader = document.getElementById('navTab-reader');
+            const navNotes = document.getElementById('navTab-notes');
+            if (tabId === 'notes') {
+                navNotes.className = "relative px-3.5 py-1.5 rounded-lg font-semibold transition-colors bg-sepia-accent text-white dark:bg-red-600 shadow-sm";
+                navReader.className = "px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10";
+            } else {
+                navReader.className = "px-3.5 py-1.5 rounded-lg font-semibold transition-colors bg-sepia-accent text-white dark:bg-red-600 shadow-sm";
+                navNotes.className = "relative px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10";
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('backdrop');
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        // Theme Switcher (Sepia, Light, Dark)
+        function setTheme(theme) {
+            currentTheme = theme;
+            const body = document.getElementById('appBody');
+            const header = document.getElementById('topHeader');
+            const sidebar = document.getElementById('sidebar');
+
+            // Reset classes
+            body.classList.remove('dark', 'bg-sepia-bg', 'text-sepia-text', 'bg-slate-50', 'bg-white', 'text-gray-900', 'bg-darkmode-bg', 'text-darkmode-text');
+            header.classList.remove('bg-sepia-bg/95', 'bg-white/95', 'dark:bg-darkmode-bg/95', 'border-gray-200', 'border-sepia-border');
+            sidebar.classList.remove('bg-sepia-card', 'bg-white', 'border-gray-200', 'border-sepia-border');
+
+            // Update theme button active indicators
+            ['sepia', 'light', 'dark'].forEach(t => {
+                const btn = document.getElementById(`themeBtn-${t}`);
+                if (!btn) return;
+                if (t === theme) {
+                    if (t === 'sepia') btn.className = "px-2.5 py-1 rounded text-xs font-semibold transition-all shadow-sm bg-amber-100 text-amber-950 border border-amber-400";
+                    if (t === 'light') btn.className = "px-2.5 py-1 rounded text-xs font-semibold transition-all shadow-sm bg-white text-gray-900 border border-gray-300";
+                    if (t === 'dark') btn.className = "px-2.5 py-1 rounded text-xs font-semibold transition-all shadow-sm bg-gray-800 text-white border border-gray-600";
+                } else {
+                    btn.className = "px-2.5 py-1 rounded text-xs font-medium transition-all hover:bg-black/10 dark:hover:bg-white/10";
+                }
+            });
+
+            if (theme === 'sepia') {
+                body.classList.add('bg-sepia-bg', 'text-sepia-text');
+                header.classList.add('bg-sepia-bg/95', 'border-sepia-border');
+                sidebar.classList.add('bg-sepia-card', 'border-sepia-border');
+            } else if (theme === 'light') {
+                body.classList.add('bg-slate-100', 'text-gray-900');
+                header.classList.add('bg-white/95', 'border-gray-200');
+                sidebar.classList.add('bg-white', 'border-gray-200');
+            } else if (theme === 'dark') {
+                body.classList.add('dark', 'bg-darkmode-bg', 'text-darkmode-text');
+                header.classList.add('dark:bg-darkmode-bg/95', 'border-darkmode-border');
+                sidebar.classList.add('bg-darkmode-card', 'border-darkmode-border');
+            }
+        }
+
+        // Font Size Adjuster
+        function setFontSize(size) {
+            currentFontSize = size;
+            const contentDiv = document.getElementById('novelContent');
+            contentDiv.className = `novel-text text-justify ${fontSizeMap[size]}`;
+
+            // Highlight Active Font Button
+            ['sm', 'base', 'lg', 'xl'].forEach(s => {
+                const btn = document.getElementById(`fontBtn-${s}`);
+                if (btn) {
+                    if (s === size) {
+                        btn.className = "px-2 py-0.5 rounded font-bold bg-sepia-accent text-white dark:bg-red-600";
+                    } else {
+                        btn.className = "px-2 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20";
+                    }
+                }
+            });
+        }
+
+        // Reader Notes & Feedback LocalStorage handling
+        function saveNote() {
+            const val = document.getElementById('feedbackInput').value;
+            localStorage.setItem('zhenyesi_reader_notes', val);
+            
+            const toast = document.getElementById('saveToast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+
+            if (val.trim() !== "") {
+                document.getElementById('noteBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('noteBadge').classList.add('hidden');
+            }
+        }
+
+        function loadSavedNotes() {
+            const saved = localStorage.getItem('zhenyesi_reader_notes');
+            if (saved) {
+                document.getElementById('feedbackInput').value = saved;
+                document.getElementById('noteBadge').classList.remove('hidden');
+            }
+        }
+
+        function copyNote() {
+            const val = document.getElementById('feedbackInput').value;
+            const toast = document.getElementById('saveToast');
+            if (!val.trim()) {
+                toast.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i>請先寫下您的建議！';
+                toast.className = 'text-xs text-red-600 dark:text-red-400 font-medium';
+                setTimeout(() => toast.classList.add('hidden'), 3000);
+                return;
+            }
+            
+            // Clipboard Fallback as per platform guidelines
+            const tempInput = document.createElement('textarea');
+            tempInput.value = `【《鎮夜司：大梁詭案錄》讀者反饋】\n${val}`;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            toast.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>修改意見已複製！請直接貼上回傳給作家。';
+            toast.className = 'text-xs text-green-700 dark:text-green-400 font-medium';
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+    </script>
+</body>
+</html>
