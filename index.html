@@ -25,13 +25,13 @@
     <meta name="twitter:title" content="《鎮夜司：大梁詭案錄》— 原創古代懸疑熱血長篇小說">
     <meta name="twitter:description" content="大梁詭案頻發，鎮夜司拔刀出鞘！點擊立即免費線上閱讀第一、二卷完整正文。">
 
-    <!-- Google Analytics (GA4) 流量統計追蹤碼（請將 G-XXXXXXXXXX 替換為你的 GA4 評估 ID） -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <!-- Google Tag (gtag.js) - GTM-NR3H32LQ -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-NR3H32LQ"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-        gtag('config', 'G-XXXXXXXXXX');
+        gtag('config', 'GTM-NR3H32LQ');
     </script>
 
     <!-- Tailwind CSS -->
@@ -185,8 +185,8 @@
                     <i class="fa-solid fa-book-open mr-1"></i>正文
                 </button>
                 <button onclick="switchTab('notes')" id="navTab-notes" class="relative px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10">
-                    <i class="fa-solid fa-pen-to-square mr-1 text-sepia-accent dark:text-amber-400"></i>
-                    <span>讀者反饋</span>
+                    <i class="fa-solid fa-comments mr-1 text-sepia-accent dark:text-amber-400"></i>
+                    <span>讀者留言板</span>
                     <span id="noteBadge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
                 </button>
             </div>
@@ -244,6 +244,10 @@
                         <button onclick="switchTab('outline')" id="sideTab-outline" class="w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition">
                             <i class="fa-solid fa-scroll w-5 text-sepia-accent dark:text-red-400"></i>
                             <span>商業大綱與卷規劃</span>
+                        </button>
+                        <button onclick="switchTab('notes')" id="sideTab-notes" class="w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition">
+                            <i class="fa-solid fa-comments w-5 text-sepia-accent dark:text-red-400"></i>
+                            <span>公開讀者留言板</span>
                         </button>
                     </nav>
                 </div>
@@ -335,6 +339,17 @@
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
+                </div>
+
+                <!-- Quick Reader Comment Prompt at Chapter End -->
+                <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
+                    <div class="text-sm">
+                        <p class="font-bold text-sepia-accent dark:text-red-400"><i class="fa-solid fa-fire-flame-curved mr-1.5"></i>喜歡這一章的劇情嗎？</p>
+                        <p class="text-xs opacity-80 mt-0.5">歡迎前往「讀者留言板」留下你的感想、催更第三卷，與作者及其他書友互動！</p>
+                    </div>
+                    <button onclick="switchTab('notes')" class="px-4 py-2 rounded-lg bg-sepia-accent text-white dark:bg-red-600 hover:opacity-90 text-xs font-bold shrink-0 shadow-sm transition">
+                        <i class="fa-solid fa-comments mr-1"></i>前往公開留言區
+                    </button>
                 </div>
             </section>
 
@@ -443,30 +458,42 @@
                 </div>
             </section>
 
-            <!-- VIEW 5: READER FEEDBACK & NOTES -->
+            <!-- VIEW 5: PUBLIC READER COMMENTS (GISCUS) & PERSONAL NOTES -->
             <section id="view-notes" class="hidden space-y-6">
                 <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
-                    <h2 class="text-2xl font-bold mb-2">讀者反饋與修改筆記</h2>
-                    <p class="text-xs font-sans opacity-70">寫下你對劇情的建議、想看的角色互動或催更需求，一鍵複製貼回對話框即可！</p>
+                    <h2 class="text-2xl font-bold mb-2">公開讀者留言板 & 催更區</h2>
+                    <p class="text-xs font-sans opacity-70">所有書友的公開留言都會顯示在下方，作者會親自回覆每一則留言！（使用 GitHub 帳號即可直接留言按讚）</p>
                 </div>
 
-                <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4 font-sans">
-                    <textarea id="feedbackInput" rows="6" placeholder="例如：第三章的打戲很熱血！下一章我想看沈硯跟蘇晚照聯手保護林清羽，多一點兩人的曖昧或互虧互動..." class="w-full p-4 rounded-lg bg-white/70 dark:bg-black/30 border border-sepia-border dark:border-darkmode-border focus:outline-none focus:ring-2 focus:ring-sepia-accent dark:focus:ring-red-500 text-sm leading-relaxed"></textarea>
-                    
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center space-x-3">
-                            <button onclick="saveNote()" class="px-4 py-2 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/20 text-sm font-medium transition">
-                                <i class="fa-solid fa-floppy-disk mr-1"></i>暫存筆記
-                            </button>
-                            <button onclick="copyNote()" class="px-4 py-2 rounded-lg bg-sepia-accent text-white dark:bg-red-600 hover:opacity-90 text-sm font-medium transition">
-                                <i class="fa-solid fa-copy mr-1"></i>一鍵複製並傳給作家
-                            </button>
-                        </div>
-                        <span id="saveToast" class="hidden text-xs text-green-700 dark:text-green-400 font-medium">
-                            <i class="fa-solid fa-circle-check mr-1"></i>操作成功！
-                        </span>
+                <!-- Giscus Public Comment Container -->
+                <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 sm:p-6 rounded-xl border border-sepia-border dark:border-darkmode-border font-sans">
+                    <div id="giscusContainer" class="min-h-[260px]">
+                        <!-- Giscus widget will be dynamically injected here -->
                     </div>
                 </div>
+
+                <!-- Collapsible Personal Scratchpad (Optional Backup) -->
+                <details class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border font-sans">
+                    <summary class="cursor-pointer font-bold text-sm text-sepia-accent dark:text-red-400 select-none">
+                        <i class="fa-solid fa-pen-to-square mr-1.5"></i>個人本機備忘草稿箱（僅自己手機/電腦可見）
+                    </summary>
+                    <div class="mt-4 space-y-3">
+                        <textarea id="feedbackInput" rows="4" placeholder="這裡可以暫存你自己的閱讀筆記或劇情靈感..." class="w-full p-3.5 rounded-lg bg-white/70 dark:bg-black/30 border border-sepia-border dark:border-darkmode-border focus:outline-none focus:ring-2 focus:ring-sepia-accent dark:focus:ring-red-500 text-sm leading-relaxed"></textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center space-x-3">
+                                <button onclick="saveNote()" class="px-3.5 py-1.5 rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/20 text-xs font-medium transition">
+                                    <i class="fa-solid fa-floppy-disk mr-1"></i>暫存草稿
+                                </button>
+                                <button onclick="copyNote()" class="px-3.5 py-1.5 rounded-lg bg-sepia-accent text-white dark:bg-red-600 hover:opacity-90 text-xs font-medium transition">
+                                    <i class="fa-solid fa-copy mr-1"></i>一鍵複製草稿
+                                </button>
+                            </div>
+                            <span id="saveToast" class="hidden text-xs text-green-700 dark:text-green-400 font-medium">
+                                <i class="fa-solid fa-circle-check mr-1"></i>操作成功！
+                            </span>
+                        </div>
+                    </div>
+                </details>
             </section>
 
         </main>
@@ -496,7 +523,7 @@
             "天機閣": "【西南暗黑地下勢力】表面上是蜀地最大的兵器與商貿行會，實則暗中替內廷樞密使裴無咎洗白貪腐軍餉、秘密囤積禁軍重甲的地下巢穴。"
         };
 
-        // Novel Full Data (Original Creation - Zero Plagiarism Risk, with Natural In-Text Explanations)
+        // Novel Full Data
         const novelData = [
             {
                 id: 0,
@@ -697,7 +724,7 @@
                     <p>朱門高牆，石獅威嚴。作為三朝帝師林太傅的府邸，這裡平日裡書香門第、戒備森嚴，然而此刻後院的「聽雨軒」內，卻籠罩著一層揮之不去的壓抑氣氛。</p>
                     <p>距月圓之夜僅剩最後兩個時辰。</p>
                     <p>內室銅鏡前，蘇晚照正端坐於妝台之前。她卸下了平日裡素淨的藥師袍，換上了一襲由大紅雲錦裁製、金線繡滿百鳥朝鳳圖騰的絕美嫁衣，如雲青絲高高挽起，戴上垂著珍珠流蘇的赤金鳳冠。</p>
-                    <p>燭火搖曳，映照著她清冷絕美的臉龐，少了几分停屍房裡的冰霜氣息，多了幾分驚心動魄的明豔與端莊。</p>
+                    <p>燭火搖曳，映照著她清冷絕美的臉龐，少了幾分停屍房裡的冰霜氣息，多了幾分驚心動魄的明豔與端莊。</p>
                     <p>真正的太傅孫女林清羽，此刻已被陸九斤率領「鎮夜司」精銳暗中護送至皇城地底的「鎮夜司天牢」秘室藏匿，而坐在這裡等待紙轎上門的，正是「鎮夜司」首席「司命醫」——蘇晚照！</p>
                     <p>「咚咚。」</p>
                     <p>房門被輕輕推開，沈硯大步走了進來。他今日也換了一身暗紅色的「執律使」錦衣，腰間依舊佩著那柄漆黑如墨的重身短刃「斷水」。當他目光落在銅鏡前的蘇晚照身上時，向來嘴貧的沈執律竟然罕見地愣住了半息。</p>
@@ -1053,6 +1080,42 @@
             'xl': 'text-xl sm:text-2xl'
         };
 
+        // Initialize Giscus Comment Board
+        function loadGiscus() {
+            const container = document.getElementById('giscusContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const script = document.createElement('script');
+            script.src = 'https://giscus.app/client.js';
+            script.setAttribute('data-repo', 'kyle212212-sketch/zhenyesi');
+            script.setAttribute('data-repo-id', 'R_kgDORn1UQg');
+            script.setAttribute('data-category', 'General');
+            script.setAttribute('data-category-id', 'DIC_kwDORn1UQs4C4b-k');
+            script.setAttribute('data-mapping', 'pathname');
+            script.setAttribute('data-strict', '0');
+            script.setAttribute('data-reactions-enabled', '1');
+            script.setAttribute('data-emit-metadata', '0');
+            script.setAttribute('data-input-position', 'top');
+            script.setAttribute('data-theme', currentTheme === 'dark' ? 'dark' : 'light');
+            script.setAttribute('data-lang', 'zh-TW');
+            script.setAttribute('crossorigin', 'anonymous');
+            script.async = true;
+
+            container.appendChild(script);
+        }
+
+        // Sync Giscus Theme when user changes reading theme
+        function updateGiscusTheme(theme) {
+            const iframe = document.querySelector('iframe.giscus-frame');
+            if (!iframe) return;
+            const giscusTheme = (theme === 'dark') ? 'dark' : 'light';
+            iframe.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: giscusTheme } } },
+                'https://giscus.app'
+            );
+        }
+
         // Initialize on load
         window.onload = function() {
             // Load saved font family preference
@@ -1078,6 +1141,7 @@
             loadChapter(startChapter, false);
             updateBookmarkUI();
             loadSavedNotes();
+            loadGiscus();
 
             // Restore scroll position if resuming previous session
             if (lastScrollY !== null && !isNaN(parseInt(lastScrollY))) {
@@ -1409,6 +1473,7 @@
         // Theme Switcher (Sepia, Light, Dark)
         function setTheme(theme) {
             currentTheme = theme;
+            updateGiscusTheme(theme);
             const body = document.getElementById('appBody');
             const header = document.getElementById('topHeader');
             const sidebar = document.getElementById('sidebar');
