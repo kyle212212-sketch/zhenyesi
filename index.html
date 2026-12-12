@@ -136,6 +136,18 @@
         .dark .lore-term:hover {
             background-color: rgba(248, 113, 113, 0.15);
         }
+        /* Active TTS Paragraph Highlight */
+        .tts-active-para {
+            background-color: rgba(140, 45, 25, 0.1);
+            border-left: 3px solid #8c2d19;
+            padding: 0.45rem 0.75rem;
+            border-radius: 0.4rem;
+            transition: all 0.25s ease;
+        }
+        .dark .tts-active-para {
+            background-color: rgba(239, 68, 68, 0.14);
+            border-left-color: #ef4444;
+        }
     </style>
 </head>
 <body class="bg-sepia-bg text-sepia-text font-style-round min-h-screen flex flex-col selection:bg-red-800 selection:text-white" id="appBody">
@@ -313,6 +325,42 @@
                         <button onclick="nextChapter()" id="btnNextTop" class="px-3 py-1.5 rounded border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed">
                             下一章<i class="fa-solid fa-chevron-right ml-1"></i>
                         </button>
+                    </div>
+                </div>
+
+                <!-- AUDIOBOOK / TTS CONTROL BAR -->
+                <div class="bg-sepia-card/60 dark:bg-darkmode-card/60 px-4 py-3 rounded-xl border border-sepia-border dark:border-darkmode-border flex flex-wrap items-center justify-between gap-3 font-sans text-xs sm:text-sm shadow-sm">
+                    <div class="flex items-center space-x-2">
+                        <button onclick="toggleTTS()" id="btnTTSToggle" class="px-3.5 py-1.5 rounded-lg bg-sepia-accent text-white dark:bg-red-600 font-bold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-headphones" id="ttsIcon"></i>
+                            <span id="ttsBtnText">語音聽書</span>
+                        </button>
+                        <button onclick="stopTTS()" id="btnTTSStop" class="hidden px-2.5 py-1.5 rounded-lg border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 transition text-xs font-medium">
+                            <i class="fa-solid fa-stop mr-1"></i>停止
+                        </button>
+                        <span id="ttsStatusText" class="text-xs opacity-75 hidden lg:inline">點擊即可朗讀本章正文</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <!-- Voice / Speaker Selector -->
+                        <div class="flex items-center space-x-1 text-xs">
+                            <i class="fa-solid fa-microphone-lines text-sepia-accent dark:text-red-400"></i>
+                            <select id="ttsVoiceSelect" onchange="changeTTSVoice(this.value)" class="max-w-[145px] sm:max-w-[190px] truncate bg-sepia-bg dark:bg-darkmode-bg border border-sepia-border dark:border-darkmode-border rounded px-2 py-1 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-red-500">
+                                <option value="">預設中文語音</option>
+                            </select>
+                        </div>
+
+                        <label class="flex items-center space-x-1.5 cursor-pointer select-none text-xs">
+                            <input type="checkbox" id="ttsAutoNext" checked class="accent-red-800 dark:accent-red-500 rounded">
+                            <span>連播下章</span>
+                        </label>
+                        <div class="flex items-center space-x-1 bg-black/5 dark:bg-white/10 rounded-lg p-1 border border-black/10 dark:border-white/10 text-xs">
+                            <span class="px-1 opacity-70 hidden sm:inline">語速</span>
+                            <button onclick="setTTSSpeed(0.85)" id="ttsRate-0.85" class="px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">0.85x</button>
+                            <button onclick="setTTSSpeed(1.0)" id="ttsRate-1" class="px-1.5 py-0.5 rounded font-bold bg-sepia-accent text-white dark:bg-red-600">1.0x</button>
+                            <button onclick="setTTSSpeed(1.25)" id="ttsRate-1.25" class="px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">1.25x</button>
+                            <button onclick="setTTSSpeed(1.5)" id="ttsRate-1.5" class="px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">1.5x</button>
+                        </div>
                     </div>
                 </div>
 
@@ -1211,6 +1259,15 @@
             "第三卷：北境寒天": true
         };
 
+        // Text-to-Speech (TTS) Audiobook State
+        let ttsSpeaking = false;
+        let ttsPaused = false;
+        let ttsRate = 1.0;
+        let ttsParaElements = [];
+        let ttsCurrentParaIndex = 0;
+        let availableVoices = [];
+        let selectedVoiceURI = '';
+
         // Font size tailwind class map
         const fontSizeMap = {
             'sm': 'text-sm sm:text-base',
@@ -1255,8 +1312,71 @@
             );
         }
 
+        // Populate available Chinese voices into selector
+        function populateTTSVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const selectEl = document.getElementById('ttsVoiceSelect');
+            if (!selectEl) return;
+
+            const allVoices = window.speechSynthesis.getVoices();
+            if (!allVoices || allVoices.length === 0) return;
+
+            // Filter Chinese voices first (zh-TW, zh-HK, zh-CN), fallback to all if none
+            let zhVoices = allVoices.filter(v => v.lang.toLowerCase().includes('zh'));
+            if (zhVoices.length === 0) zhVoices = allVoices;
+
+            // Sort: prioritize Taiwan (zh-TW) voices at the top
+            zhVoices.sort((a, b) => {
+                const aTW = a.lang.toLowerCase().includes('tw') ? 0 : 1;
+                const bTW = b.lang.toLowerCase().includes('tw') ? 0 : 1;
+                return aTW - bTW;
+            });
+
+            availableVoices = zhVoices;
+            const savedURI = localStorage.getItem('zhenyesi_tts_voice') || selectedVoiceURI;
+
+            selectEl.innerHTML = '';
+            zhVoices.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.voiceURI;
+                // Format readable label
+                let regionTag = '';
+                if (v.lang.toLowerCase().includes('tw')) regionTag = '台灣';
+                else if (v.lang.toLowerCase().includes('hk')) regionTag = '粵語';
+                else if (v.lang.toLowerCase().includes('cn')) regionTag = '普通話';
+
+                const cleanName = v.name.replace(/Microsoft |Google |Apple /g, '');
+                opt.text = regionTag ? `[${regionTag}] ${cleanName}` : cleanName;
+                opt.className = "bg-sepia-bg text-sepia-text dark:bg-darkmode-card dark:text-darkmode-text";
+                if (savedURI && v.voiceURI === savedURI) {
+                    opt.selected = true;
+                    selectedVoiceURI = v.voiceURI;
+                }
+                selectEl.appendChild(opt);
+            });
+
+            if (!selectedVoiceURI && zhVoices.length > 0) {
+                selectedVoiceURI = zhVoices[0].voiceURI;
+            }
+        }
+
+        function changeTTSVoice(uri) {
+            selectedVoiceURI = uri;
+            localStorage.setItem('zhenyesi_tts_voice', uri);
+            if (ttsSpeaking && !ttsPaused) {
+                window.speechSynthesis.cancel();
+                speakNextParagraph();
+            }
+        }
+
         // Initialize on load
         window.onload = function() {
+            // Initialize TTS voices (Chrome/Safari load voices asynchronously)
+            if ('speechSynthesis' in window) {
+                populateTTSVoices();
+                window.speechSynthesis.onvoiceschanged = populateTTSVoices;
+            }
+
             // Load saved font family preference
             const savedFamily = localStorage.getItem('zhenyesi_font_family');
             if (savedFamily && ['round', 'lishu', 'serif'].includes(savedFamily)) {
@@ -1311,7 +1431,169 @@
                     closeLorePopup();
                 }
             });
+
+            // Stop TTS safely if user leaves/reloads page
+            window.addEventListener('beforeunload', function() {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            });
         };
+
+        // --- TEXT-TO-SPEECH (AUDIOBOOK) FUNCTIONS ---
+        function toggleTTS() {
+            if (!('speechSynthesis' in window)) {
+                const statusEl = document.getElementById('ttsStatusText');
+                if (statusEl) {
+                    statusEl.classList.remove('hidden');
+                    statusEl.innerText = '此瀏覽器不支援語音朗讀，請改用 Safari 或 Chrome';
+                }
+                return;
+            }
+
+            if (ttsSpeaking && !ttsPaused) {
+                // Pause reading
+                window.speechSynthesis.pause();
+                ttsPaused = true;
+                updateTTSUI('paused');
+            } else if (ttsSpeaking && ttsPaused) {
+                // Resume reading
+                window.speechSynthesis.resume();
+                ttsPaused = false;
+                updateTTSUI('playing');
+            } else {
+                // Start fresh from current chapter
+                startTTSFromIndex(0);
+            }
+        }
+
+        function startTTSFromIndex(paraIdx) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const contentDiv = document.getElementById('novelContent');
+            if (!contentDiv) return;
+
+            ttsParaElements = Array.from(contentDiv.querySelectorAll('p'));
+            if (ttsParaElements.length === 0) return;
+
+            ttsSpeaking = true;
+            ttsPaused = false;
+            ttsCurrentParaIndex = paraIdx;
+            updateTTSUI('playing');
+            speakNextParagraph();
+        }
+
+        function speakNextParagraph() {
+            // Clear previous highlights
+            ttsParaElements.forEach(p => p.classList.remove('tts-active-para'));
+
+            if (!ttsSpeaking) return;
+
+            if (ttsCurrentParaIndex >= ttsParaElements.length) {
+                // Finished current chapter
+                const autoNext = document.getElementById('ttsAutoNext')?.checked;
+                if (autoNext && currentChapterIndex < novelData.length - 1) {
+                    loadChapter(currentChapterIndex + 1, true);
+                    setTimeout(() => startTTSFromIndex(0), 500);
+                } else {
+                    stopTTS();
+                }
+                return;
+            }
+
+            const pEl = ttsParaElements[ttsCurrentParaIndex];
+            pEl.classList.add('tts-active-para');
+            pEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const rawText = pEl.innerText.trim();
+            if (!rawText) {
+                ttsCurrentParaIndex++;
+                speakNextParagraph();
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(rawText);
+            utterance.lang = 'zh-TW';
+            utterance.rate = ttsRate;
+
+            // Use user-selected voice if chosen, otherwise fallback to Taiwan Mandarin
+            const voices = window.speechSynthesis.getVoices();
+            const chosenVoice = voices.find(v => v.voiceURI === selectedVoiceURI)
+                || voices.find(v => v.lang.includes('zh-TW'))
+                || voices.find(v => v.lang.includes('zh'));
+            if (chosenVoice) {
+                utterance.voice = chosenVoice;
+                utterance.lang = chosenVoice.lang;
+            }
+
+            utterance.onend = function() {
+                if (ttsSpeaking && !ttsPaused) {
+                    ttsCurrentParaIndex++;
+                    speakNextParagraph();
+                }
+            };
+
+            utterance.onerror = function(e) {
+                if (e.error !== 'interrupted' && e.error !== 'canceled') {
+                    ttsCurrentParaIndex++;
+                    speakNextParagraph();
+                }
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopTTS() {
+            ttsSpeaking = false;
+            ttsPaused = false;
+            ttsCurrentParaIndex = 0;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.querySelectorAll('.tts-active-para').forEach(p => p.classList.remove('tts-active-para'));
+            updateTTSUI('stopped');
+        }
+
+        function setTTSSpeed(rate) {
+            ttsRate = rate;
+            [0.85, 1, 1.25, 1.5].forEach(r => {
+                const btn = document.getElementById(`ttsRate-${r}`);
+                if (btn) {
+                    btn.className = (r === rate)
+                        ? "px-1.5 py-0.5 rounded font-bold bg-sepia-accent text-white dark:bg-red-600"
+                        : "px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20";
+                }
+            });
+            // If currently playing, restart current paragraph with new rate
+            if (ttsSpeaking && !ttsPaused) {
+                window.speechSynthesis.cancel();
+                speakNextParagraph();
+            }
+        }
+
+        function updateTTSUI(state) {
+            const btnText = document.getElementById('ttsBtnText');
+            const icon = document.getElementById('ttsIcon');
+            const stopBtn = document.getElementById('btnTTSStop');
+            const statusText = document.getElementById('ttsStatusText');
+            if (!btnText || !icon) return;
+
+            if (state === 'playing') {
+                btnText.innerText = '暫停朗讀';
+                icon.className = 'fa-solid fa-pause';
+                if (stopBtn) stopBtn.classList.remove('hidden');
+                if (statusText) statusText.innerText = '正在朗讀中...';
+            } else if (state === 'paused') {
+                btnText.innerText = '繼續朗讀';
+                icon.className = 'fa-solid fa-play';
+                if (stopBtn) stopBtn.classList.remove('hidden');
+                if (statusText) statusText.innerText = '已暫停朗讀';
+            } else {
+                btnText.innerText = '語音聽書';
+                icon.className = 'fa-solid fa-headphones';
+                if (stopBtn) stopBtn.classList.add('hidden');
+                if (statusText) statusText.innerText = '點擊即可朗讀本章正文';
+            }
+        }
 
         // Render Sidebar Chapter List & Top Dropdown (with Collapsible Volumes)
         function renderSidebar() {
@@ -1414,6 +1696,12 @@
         // Load specific chapter into reader view
         function loadChapter(index, resetScroll = true) {
             if (index < 0 || index >= novelData.length) return;
+            if (ttsSpeaking && !document.getElementById('ttsAutoNext')?.checked) {
+                stopTTS();
+            } else if (ttsSpeaking && resetScroll) {
+                // If user manually switches chapter while playing, stop current speech cleanly
+                window.speechSynthesis.cancel();
+            }
             currentChapterIndex = index;
 
             // Save auto-progress to localStorage
