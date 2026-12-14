@@ -75,7 +75,6 @@
         }
     </script>
     <style>
-        /* Custom scrollbar for better visual experience */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -90,7 +89,6 @@
         .dark ::-webkit-scrollbar-thumb {
             background: rgba(230, 57, 70, 0.3);
         }
-        /* Reading line-height utility */
         .novel-text {
             line-height: 2.18;
             letter-spacing: 0.04em;
@@ -99,7 +97,6 @@
             margin-bottom: 1.68rem;
             text-indent: 2em;
         }
-        /* Font Family Classes */
         .font-style-round {
             font-family: "Chiron GoRound TC", "Noto Sans TC", sans-serif;
             font-weight: 500;
@@ -112,11 +109,9 @@
         .font-style-serif {
             font-family: "Noto Serif TC", serif;
         }
-        /* Reading themes transitions */
         body {
             transition: background-color 0.3s ease, color 0.3s ease;
         }
-        /* Interactive Lore Term Tooltip Styling */
         .lore-term {
             border-bottom: 1.5px dashed #8c2d19;
             color: #8c2d19;
@@ -136,7 +131,6 @@
         .dark .lore-term:hover {
             background-color: rgba(248, 113, 113, 0.15);
         }
-        /* Active TTS Paragraph Highlight */
         .tts-active-para {
             background-color: rgba(140, 45, 25, 0.1);
             border-left: 3px solid #8c2d19;
@@ -148,6 +142,37 @@
             background-color: rgba(239, 68, 68, 0.14);
             border-left-color: #ef4444;
         }
+        /* Story Illustration Frame */
+        .story-figure {
+            margin: 2.2rem 0;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            border: 1.5px solid rgba(140, 45, 25, 0.35);
+            background-color: rgba(0, 0, 0, 0.04);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+        .dark .story-figure {
+            border-color: rgba(239, 68, 68, 0.35);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+        .story-figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .story-figure:hover img {
+            transform: scale(1.015);
+        }
+        .story-figcaption {
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            text-align: center;
+            opacity: 0.85;
+            letter-spacing: 0.05em;
+            border-top: 1px solid rgba(140, 45, 25, 0.15);
+        }
     </style>
 </head>
 <body class="bg-sepia-bg text-sepia-text font-style-round min-h-screen flex flex-col selection:bg-red-800 selection:text-white" id="appBody">
@@ -155,7 +180,6 @@
     <!-- TOP NAVIGATION BAR -->
     <header class="sticky top-0 z-40 shadow-sm transition-colors duration-300 border-b border-sepia-border dark:border-darkmode-border bg-sepia-bg/95 dark:bg-darkmode-bg/95 backdrop-blur-md" id="topHeader">
         <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <!-- Left: Book Title & Chapter Select -->
             <div class="flex items-center space-x-3">
                 <button onclick="toggleSidebar()" class="md:hidden text-lg p-2 rounded hover:bg-black/10 dark:hover:bg-white/10" title="打開選單">
                     <i class="fa-solid fa-bars"></i>
@@ -163,26 +187,22 @@
                 <div class="flex flex-col">
                     <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-widest text-sepia-accent dark:text-red-400 flex items-center gap-2">
                         <span>《鎮夜司：大梁詭案錄》</span>
-                        <span class="text-xs px-2 py-0.5 rounded border border-red-800/40 text-red-900 bg-red-900/5 dark:border-red-400/50 dark:text-red-300 dark:bg-red-500/10 font-sans font-medium hidden sm:inline-block">長篇連載</span>
+                        <span class="text-xs px-2 py-0.5 rounded border border-red-800/40 text-red-900 bg-red-900/5 dark:border-red-400/50 dark:text-red-300 dark:bg-red-500/10 font-sans font-medium hidden sm:inline-block">插畫典藏版</span>
                     </h1>
                 </div>
             </div>
 
-            <!-- Middle: Quick Reader Tools (Font Family, Font Size & Theme Switcher) -->
             <div class="hidden md:flex items-center space-x-2.5 text-xs font-sans">
-                <!-- Font Family Selector -->
                 <div class="flex items-center bg-black/5 dark:bg-white/10 rounded-lg p-1 space-x-1 border border-black/10 dark:border-white/10">
                     <button onclick="setFontFamily('round')" id="familyBtn-round" class="px-2 py-1 rounded font-bold bg-sepia-accent text-white dark:bg-red-600 transition">粗圓體</button>
                     <button onclick="setFontFamily('lishu')" id="familyBtn-lishu" class="px-2 py-1 rounded hover:bg-black/10 dark:hover:bg-white/20 transition">隸書體</button>
                     <button onclick="setFontFamily('serif')" id="familyBtn-serif" class="px-2 py-1 rounded hover:bg-black/10 dark:hover:bg-white/20 transition">明朝宋</button>
                 </div>
-                <!-- Theme Selectors -->
                 <div class="flex bg-black/5 dark:bg-white/10 rounded-lg p-1 space-x-1 border border-black/10 dark:border-white/10">
                     <button onclick="setTheme('sepia')" id="themeBtn-sepia" class="px-2 py-1 rounded text-xs font-semibold transition-all shadow-sm bg-amber-100 text-amber-950 border border-amber-400">米黃</button>
                     <button onclick="setTheme('light')" id="themeBtn-light" class="px-2 py-1 rounded text-xs font-medium transition-all hover:bg-black/5 dark:hover:bg-white/10">純白</button>
                     <button onclick="setTheme('dark')" id="themeBtn-dark" class="px-2 py-1 rounded text-xs font-medium transition-all hover:bg-black/5 dark:hover:bg-white/10">暗夜</button>
                 </div>
-                <!-- Font Size Controls -->
                 <div class="flex items-center bg-black/5 dark:bg-white/10 rounded-lg p-1 space-x-1 border border-black/10 dark:border-white/10">
                     <button onclick="setFontSize('sm')" id="fontBtn-sm" class="px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20">小</button>
                     <button onclick="setFontSize('base')" id="fontBtn-base" class="px-1.5 py-0.5 rounded font-bold bg-sepia-accent text-white dark:bg-red-600">中</button>
@@ -191,7 +211,6 @@
                 </div>
             </div>
 
-            <!-- Right: Action Tabs -->
             <div class="flex items-center space-x-2 font-sans text-sm">
                 <button onclick="switchTab('reader')" id="navTab-reader" class="px-3.5 py-1.5 rounded-lg font-semibold transition-colors bg-sepia-accent text-white dark:bg-red-600 shadow-sm">
                     <i class="fa-solid fa-book-open mr-1"></i>正文
@@ -204,7 +223,6 @@
             </div>
         </div>
 
-        <!-- Mobile Controls Sub-bar -->
         <div class="md:hidden flex flex-wrap items-center justify-between px-3 py-2 border-t border-sepia-border/60 dark:border-darkmode-border bg-black/5 dark:bg-white/5 text-xs font-sans gap-y-1.5">
             <div class="flex items-center space-x-1">
                 <button onclick="setFontFamily('round')" id="mFamilyBtn-round" class="px-2 py-0.5 rounded bg-sepia-accent text-white font-bold">粗圓</button>
@@ -228,16 +246,14 @@
     <!-- MAIN CONTAINER -->
     <div class="max-w-6xl mx-auto px-4 py-6 flex-grow flex gap-6 w-full relative">
 
-        <!-- SIDEBAR NAVIGATION (Desktop + Mobile Drawer) -->
+        <!-- SIDEBAR NAVIGATION -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-sepia-card dark:bg-darkmode-card transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out border-r md:border border-sepia-border dark:border-darkmode-border md:rounded-xl md:shadow-sm flex flex-col md:w-64 md:shrink-0 md:self-start">
-            <!-- Mobile Close Button -->
             <div class="p-4 flex items-center justify-between border-b border-sepia-border dark:border-darkmode-border md:hidden">
                 <span class="font-bold text-lg">作品選單</span>
                 <button onclick="toggleSidebar()" class="opacity-75 hover:text-red-500 text-xl"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
             <div class="p-4 space-y-6 overflow-y-auto flex-grow font-sans">
-                <!-- Navigation Tabs -->
                 <div>
                     <h3 class="text-xs font-bold uppercase tracking-wider text-sepia-accent dark:text-red-400 mb-2.5 px-2">作品總覽</h3>
                     <nav class="space-y-1">
@@ -264,12 +280,9 @@
                     </nav>
                 </div>
 
-                <!-- Chapter Selector Quick List -->
                 <div class="pt-2 border-t border-sepia-border/60 dark:border-darkmode-border space-y-3" id="sidebarVolumeContainer">
-                    <!-- Injected via JS with collapsible volumes -->
                 </div>
 
-                <!-- Novel Meta Info -->
                 <div class="p-3.5 bg-sepia-bg/80 dark:bg-darkmode-bg/80 rounded-lg text-xs space-y-2 border border-sepia-border dark:border-darkmode-border">
                     <p class="font-bold text-sm text-sepia-accent dark:text-red-400 flex items-center gap-1.5">
                         <i class="fa-solid fa-bookmark"></i>閱讀進度與書籤
@@ -283,7 +296,6 @@
             </div>
         </aside>
         
-        <!-- Backdrop for mobile drawer -->
         <div id="backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
 
         <!-- Floating Lore Tooltip Popup -->
@@ -300,7 +312,6 @@
             
             <!-- VIEW 1: MAIN READER -->
             <section id="view-reader" class="space-y-6">
-                <!-- Reading Header Card -->
                 <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-4 sm:p-6 rounded-xl border border-sepia-border dark:border-darkmode-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
                     <div>
                         <div class="text-xs text-sepia-accent dark:text-red-400 font-sans font-semibold tracking-wider uppercase mb-1">大梁懸疑熱血長篇 • 第一卷 鬼新娘案</div>
@@ -310,7 +321,6 @@
                             <span><i class="fa-regular fa-user mr-1"></i>男主角：沈硯 | 女主角：蘇晚照</span>
                         </div>
                     </div>
-                    <!-- Quick Chapter Navigation Header -->
                     <div class="flex flex-wrap items-center space-x-2 font-sans text-sm w-full sm:w-auto justify-between sm:justify-end gap-y-2">
                         <button onclick="toggleBookmark()" id="btnBookmarkTop" class="px-3 py-1.5 rounded border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 transition flex items-center gap-1.5" title="將本章設為書籤">
                             <i class="fa-regular fa-bookmark text-sepia-accent dark:text-red-400" id="bookmarkIconTop"></i>
@@ -320,7 +330,6 @@
                             <i class="fa-solid fa-chevron-left mr-1"></i>上一章
                         </button>
                         <select id="chapterSelectTop" onchange="jumpToChapter(this.value)" class="bg-sepia-bg dark:bg-darkmode-bg border border-sepia-border dark:border-darkmode-border rounded px-2 py-1.5 font-medium focus:outline-none focus:ring-1 focus:ring-red-500 font-sans">
-                            <!-- Injected via JS -->
                         </select>
                         <button onclick="nextChapter()" id="btnNextTop" class="px-3 py-1.5 rounded border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed">
                             下一章<i class="fa-solid fa-chevron-right ml-1"></i>
@@ -342,7 +351,6 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                        <!-- Voice / Speaker Selector -->
                         <div class="flex items-center space-x-1 text-xs">
                             <i class="fa-solid fa-microphone-lines text-sepia-accent dark:text-red-400"></i>
                             <select id="ttsVoiceSelect" onchange="changeTTSVoice(this.value)" class="max-w-[145px] sm:max-w-[190px] truncate bg-sepia-bg dark:bg-darkmode-bg border border-sepia-border dark:border-darkmode-border rounded px-2 py-1 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-red-500">
@@ -367,11 +375,10 @@
                 <!-- MAIN NOVEL PROSE BODY -->
                 <article class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 sm:p-10 rounded-xl border border-sepia-border/60 dark:border-darkmode-border/60 shadow-lg">
                     <div id="novelContent" class="novel-text text-base sm:text-lg text-justify">
-                        <!-- Chapter Prose content will be dynamically injected here -->
                     </div>
                 </article>
 
-                <!-- Chapter Bottom Navigation & Progress -->
+                <!-- Chapter Bottom Navigation -->
                 <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4">
                     <div class="flex items-center justify-between text-sm font-sans">
                         <button onclick="prevChapter()" id="btnPrevBottom" class="px-4 py-2 rounded-lg bg-black/5 dark:hover:bg-white/10 hover:bg-black/10 transition flex items-center space-x-2 disabled:opacity-30 disabled:cursor-not-allowed">
@@ -389,10 +396,10 @@
                     </div>
                 </div>
 
-                <!-- Quick Reader Comment Prompt at Chapter End -->
+                <!-- Quick Reader Comment Prompt -->
                 <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border flex flex-col sm:flex-row items-center justify-between gap-4 font-sans">
                     <div class="text-sm">
-                        <p class="font-bold text-sepia-accent dark:text-red-400"><i class="fa-solid fa-fire-flame-curved mr-1.5"></i>喜歡這一章的劇情與伏筆嗎？</p>
+                        <p class="font-bold text-sepia-accent dark:text-red-400"><i class="fa-solid fa-fire-flame-curved mr-1.5"></i>喜歡這一章的劇情與專屬插畫嗎？</p>
                         <p class="text-xs opacity-80 mt-0.5">歡迎前往「讀者留言板」留下你的推理猜想、催更第六卷，與作者及其他書友互動！</p>
                     </div>
                     <button onclick="switchTab('notes')" class="px-4 py-2 rounded-lg bg-sepia-accent text-white dark:bg-red-600 hover:opacity-90 text-xs font-bold shrink-0 shadow-sm transition">
@@ -405,10 +412,9 @@
             <section id="view-toc" class="hidden space-y-6">
                 <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
                     <h2 class="text-2xl font-bold mb-2">章節目錄</h2>
-                    <p class="text-xs font-sans opacity-70">《鎮夜司：大梁詭案錄》 第一卷至第五卷全集（共三十三篇，持續長篇連載中）</p>
+                    <p class="text-xs font-sans opacity-70">《鎮夜司：大梁詭案錄》 第一卷至第五卷全集（共三十三篇，含三大名場面插畫）</p>
                 </div>
                 <div class="space-y-4" id="tocListContainer">
-                    <!-- TOC items injected via JS -->
                 </div>
             </section>
 
@@ -419,11 +425,9 @@
                     <p class="text-xs font-sans opacity-70">獨創架空世界、奇門功法與人物檔案（無套路、保證原創）</p>
                 </div>
 
-                <!-- Main Characters -->
                 <div>
                     <h3 class="text-xl font-bold border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">核心主角群</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <!-- Shen Yan -->
                         <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
                             <div class="flex justify-between items-start">
                                 <h4 class="text-lg font-bold text-sepia-accent dark:text-red-400">沈硯（男主角）</h4>
@@ -432,7 +436,6 @@
                             <p class="text-xs font-sans text-amber-900/80 dark:text-amber-300/80 font-semibold">武器：重身短刃「斷水」 | 特質：熱血護短、心思縝密、愛算計銀錢</p>
                             <p class="text-sm opacity-90 leading-relaxed">表面上是個市井痞氣、視財如命的低階執律使，平日最愛蹭茶喝、討要差務補貼。實則身懷至陽絕學《焚天訣》，背負十年前「朔北十萬大軍憑空蒸發」的血海深仇，暗中追查真相。</p>
                         </div>
-                        <!-- Su Wanzhao -->
                         <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
                             <div class="flex justify-between items-start">
                                 <h4 class="text-lg font-bold text-sepia-accent dark:text-red-400">蘇晚照（女主角）</h4>
@@ -441,13 +444,11 @@
                             <p class="text-xs font-sans text-blue-900/80 dark:text-blue-300/80 font-semibold">專長：骨語剖驗、奇毒藥理、機關術 | 性格：冷靜毒舌、外冷內熱</p>
                             <p class="text-sm opacity-90 leading-relaxed">醫藥奇才，受聘為鎮夜司專屬首席驗屍毒理官「司命醫」，意指掌生死之脈、聽亡者遺言。其父當年受宮廷與邊境秘藥案牽連而遭陷害，與沈硯並肩作戰，成為他最信賴的智囊與軟肋。</p>
                         </div>
-                        <!-- Supporting 1 -->
                         <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
                             <h4 class="text-lg font-bold text-sepia-accent dark:text-red-400">陸九斤（核心配角）</h4>
                             <p class="text-xs font-sans opacity-70">沈硯的搭檔巡夜兵 | 武器：雙手狼牙鐵棍</p>
                             <p class="text-sm opacity-90 leading-relaxed">身材魁梧、力大無窮，耿直憨厚。雖然嘴上常抱怨沈硯摳門，但在生死關頭絕對肯為兄弟擋刀。</p>
                         </div>
-                        <!-- Supporting 2 -->
                         <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
                             <h4 class="text-lg font-bold text-sepia-accent dark:text-red-400">玄衣先生（皇室暗影 / 執棋者）</h4>
                             <p class="text-xs font-sans opacity-70">前朝皇族後裔 / 龍淵密閣舊主</p>
@@ -456,7 +457,6 @@
                     </div>
                 </div>
 
-                <!-- Worldbuilding -->
                 <div>
                     <h3 class="text-xl font-bold border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">大梁世界觀與機構設定</h3>
                     <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4 text-sm">
@@ -506,7 +506,7 @@
 
                     <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
                         <div class="flex justify-between items-center mb-2">
-                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">第四卷：東海蓬萊（長生毒藥篇）</h3>
+                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">第四卷：東海蓬萊（長生毒藥篇・含插畫）</h3>
                             <span class="text-xs font-sans px-2 py-1 bg-amber-800/15 text-amber-800 dark:text-amber-300 rounded font-semibold">本卷已完結（全六章）</span>
                         </div>
                         <p class="text-sm opacity-90 leading-relaxed">為尋找解開朔北冰封大軍與蘇晚照體內「寒髓印」的關鍵神藥，兩人乘巨艦出海遠赴神秘群島「蓬萊仙洲」，捲入海上世家與海外奇門勢力的驚濤駭浪，斬滅裴無咎並截獲皇室『龍淵密閣』密卷！</p>
@@ -514,7 +514,7 @@
 
                     <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
                         <div class="flex justify-between items-center mb-2">
-                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">第五卷：龍淵問鼎（皇城宮變篇）</h3>
+                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">第五卷：龍淵問鼎（皇城宮變篇・含雙插畫）</h3>
                             <span class="text-xs font-sans px-2 py-1 bg-amber-800/15 text-amber-800 dark:text-amber-300 rounded font-semibold">本卷已完結（全六章）</span>
                         </div>
                         <p class="text-sm opacity-90 leading-relaxed">五月初五端午夜，沈硯與蘇晚照殺回「奉天京」皇城，揪出內廷叛徒、深入地下「龍淵密閣」決戰前朝秘衛「玄衣先生」！危機化解後，地宮深處的《九州山河鼎錄》竟揭示了西域「樓蘭古國」與南疆「萬蠱窟」的全新驚天謎團！</p>
@@ -545,14 +545,11 @@
                     <p class="text-xs font-sans opacity-70">所有書友的公開留言都會顯示在下方，作者會親自回覆每一則留言！（使用 GitHub 帳號即可直接留言按讚）</p>
                 </div>
 
-                <!-- Giscus Public Comment Container -->
                 <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 sm:p-6 rounded-xl border border-sepia-border dark:border-darkmode-border font-sans">
                     <div id="giscusContainer" class="min-h-[260px]">
-                        <!-- Giscus widget will be dynamically injected here -->
                     </div>
                 </div>
 
-                <!-- Collapsible Personal Scratchpad (Optional Backup) -->
                 <details class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border font-sans">
                     <summary class="cursor-pointer font-bold text-sm text-sepia-accent dark:text-red-400 select-none">
                         <i class="fa-solid fa-pen-to-square mr-1.5"></i>個人本機備忘草稿箱（僅自己手機/電腦可見）
@@ -1275,7 +1272,7 @@
                 summary: "沈硯與蘇晚照自山東『登州港』乘特製樓船出海，依循《海市蜃樓圖》航線駛入東海深處。然而船隊剛踏入『歸墟海霧』，海面上竟傳來詭異的鮫人歌聲...",
                 content: `
                     <p>冬去春來，東海波濤萬頃。</p>
-                    <p>大梁最東端的「登州港」碼頭上，海風帶著鹹濕的水汽迎面撲來。一艘掛著「鎮夜司」暗紋黑旗的三桅樓船「破浪號」正揚帆起航，船頭站著三道身影——正是自北境日夜兼程趕赴東海的沈硯、蘇晚照與陸九斤。</p>
+                    <p>大梁最東端的「登州港」碼頭上，海風帶著鹹濕的水汽迎面撲來。一艘掛著「鎮夜司」暗紋黑旗的三桅樓船「玄元號」正揚帆起航，船頭站著三道身影——正是自北境日夜兼程趕赴東海的沈硯、蘇晚照與陸九斤。</p>
                     <p>「老大，這海船晃得俺頭暈眼花，比在『蜀道』走懸崖棧道還難受！」陸九斤趴在船舷邊，一張黝黑的臉龐憋得發青，手裡還死死抱著他的雙手狼牙鐵棍。</p>
                     <p>沈硯哈哈一笑，拍了拍他的肩膀，隨即轉身走進船艙暖閣，將一碗剛溫好的安神湯藥遞給正伏案研究《海市蜃樓圖》的蘇晚照：「外頭海風大，先喝藥。你手腕上的『寒髓印』這幾日又往小臂蔓延了半寸，再不壓制，恐怕要影響經脈運轉了。」</p>
                     <p>蘇晚照接過藥碗輕抿一口，清冷的雙眸盯著海圖上的硃砂標記，低聲道：「按照海圖記載，再往東南航行三百里，便會進入終年不散的『<span class="lore-term" onclick="showLore('歸墟海霧', this)">歸墟海霧</span>』。這片海域磁場紊亂，指南針在此處會徹底失靈，而且霧氣中混有致幻的海藻孢子，船隊必須提前服下『清心避瘴丹』。」</p>
@@ -1297,7 +1294,11 @@
                 content: `
                     <p>「轟隆——！！」</p>
                     <p>東海之上，驚濤拍岸，火光沖天！</p>
-                    <p>沈硯腳踏船頭桅杆，手中「斷水」短刃赤紅刀芒暴漲，連斬十幾支射來的淬毒火箭，隨即飛身躍上敵方旗艦甲板，三兩下便將那幾名吹奏骨笛的邪術師劈翻入海！失去了邪音干擾，「破浪號」乘風破浪，硬生生撞開了黑龍艦隊的封鎖線，全速駛出「歸墟海霧」！</p>
+                    <p>沈硯腳踏船頭桅杆，手中「斷水」短刃赤紅刀芒暴漲，連斬十幾支射來的淬毒火箭，隨即飛身躍上敵方旗艦甲板，三兩下便將那幾名吹奏骨笛的邪術師劈翻入海！失去了邪音干擾，「玄元號」乘風破浪，硬生生撞開了黑龍艦隊的封鎖線，全速駛出「歸墟海霧」！</p>
+                    <figure class="story-figure">
+                        <img src="玄元號入歸墟.webp" alt="玄元號破開歸墟海霧，遠眺蓬萊仙宮">
+                        <figcaption class="story-figcaption font-sans">【卷四名場面】樓船「玄元號」破開歸墟濃霧，雲海深處的蓬萊仙宮初露真容</figcaption>
+                    </figure>
                     <p>濃霧散盡的瞬間，眼前的景象令全船人屏住了呼吸——</p>
                     <p>只見碧藍如洗的汪洋正中央，矗立著一座雲霧繚繞、奇峰峻嶺的巨大海島！島上古木參天，飛瀑流泉自千丈懸崖傾瀉而下，半山腰處隱約可見飛簷斗拱的亭台樓閣，宛如人間仙境——這正是傳說中的「蓬萊仙洲」！</p>
                     <p>三人帶著十名精銳暗衛乘小舟登岸，沿著青石山道向島嶼深處行進。然而剛踏入山谷密林，蘇晚照便敏銳地察覺到空氣中彌漫著一股奇異的甜香。</p>
@@ -1436,6 +1437,10 @@
                     <p>「卑職領命！」</p>
                     <p>沈硯與蘇晚照對視一眼，兩人毫無懼色，並肩踏入了幽暗深邃的青銅階梯。</p>
                     <p>行至地底百丈深處，眼前豁然開朗——這是一座宛如地下皇宮般的宏偉石殿，四周石壁上鑲嵌著數百顆夜明珠，大殿中央矗立著九根盤龍巨柱！而盤龍柱下方，數十名身披漆黑鱗甲、手持重戟的「<span class="lore-term" onclick="showLore('九龍玄鐵衛', this)">九龍玄鐵衛</span>」正結成戰陣，殺氣騰騰地擋在前方！</p>
+                    <figure class="story-figure">
+                        <img src="龍淵密閣大戰九龍玄鐵衛.webp" alt="沈硯單刀闖入龍淵密閣迎戰九龍玄鐵衛">
+                        <figcaption class="story-figcaption font-sans">【卷五名場面】地底龍淵密閣藍光陣起，沈硯單刀燃焰，孤身迎戰十二重甲「九龍玄鐵衛」</figcaption>
+                    </figure>
                     <p>「來得好！」沈硯長嘯一聲，「斷水」短刃燃起丈許赤焰，「晚照，你用藥火破他們的重甲陣眼，我來替你開路！」</p>
                 `
             },
@@ -1473,6 +1478,10 @@
                     <p>「想傷他，先過我這關！」</p>
                     <p>關鍵時刻，蘇晚照清喝一聲，身形如電掠至沈硯身後，玉手翻飛間，將隨身攜帶的九根「太乙純陽金針」盡數刺入沈硯周身九大生死玄關！</p>
                     <p>「沈硯，以針為引，燃盡心火——咱們一起破了他的黑龍！」少女清冷堅定的聲音在耳畔響起，掌心緊緊貼在沈硯背心，將自身純淨的藥靈真氣源源不斷地渡入他體內！</p>
+                    <figure class="story-figure">
+                        <img src="晚照焚天冰火合璧.webp" alt="沈硯與蘇晚照冰火雙勁合璧，晚照焚天名場面">
+                        <figcaption class="story-figcaption font-sans">【卷五終極名場面】晚照焚天・冰火合璧！蘇晚照催動極寒印記助陣，沈硯揮斬赤焰斷水破滅黑龍</figcaption>
+                    </figure>
                     <p>「轟——！！」</p>
                     <p>兩股真氣水乳交融，沈硯體內的《焚天訣》在這一刻徹底打破枷鎖，踏入傳說中的大圓滿之境！重身短刃「斷水」發出震動九霄的龍吟，化作一柄長達三丈的赤金烈焰巨刃！</p>
                     <p>「焚天・斷水最終式——開天辟地！」</p>
@@ -1527,7 +1536,6 @@
         let availableVoices = [];
         let selectedVoiceURI = '';
 
-        // Font size tailwind class map
         const fontSizeMap = {
             'sm': 'text-sm sm:text-base',
             'base': 'text-base sm:text-lg',
@@ -1535,7 +1543,6 @@
             'xl': 'text-xl sm:text-2xl'
         };
 
-        // Initialize Giscus Comment Board
         function loadGiscus() {
             const container = document.getElementById('giscusContainer');
             if (!container) return;
@@ -1560,7 +1567,6 @@
             container.appendChild(script);
         }
 
-        // Sync Giscus Theme when user changes reading theme
         function updateGiscusTheme(theme) {
             const iframe = document.querySelector('iframe.giscus-frame');
             if (!iframe) return;
@@ -1571,7 +1577,6 @@
             );
         }
 
-        // Populate available Chinese voices into selector
         function populateTTSVoices() {
             if (!('speechSynthesis' in window)) return;
             const selectEl = document.getElementById('ttsVoiceSelect');
@@ -1580,11 +1585,9 @@
             const allVoices = window.speechSynthesis.getVoices();
             if (!allVoices || allVoices.length === 0) return;
 
-            // Filter Chinese voices first (zh-TW, zh-HK, zh-CN), fallback to all if none
             let zhVoices = allVoices.filter(v => v.lang.toLowerCase().includes('zh'));
             if (zhVoices.length === 0) zhVoices = allVoices;
 
-            // Sort: prioritize Taiwan (zh-TW) voices at the top
             zhVoices.sort((a, b) => {
                 const aTW = a.lang.toLowerCase().includes('tw') ? 0 : 1;
                 const bTW = b.lang.toLowerCase().includes('tw') ? 0 : 1;
@@ -1598,7 +1601,6 @@
             zhVoices.forEach(v => {
                 const opt = document.createElement('option');
                 opt.value = v.voiceURI;
-                // Format readable label
                 let regionTag = '';
                 if (v.lang.toLowerCase().includes('tw')) regionTag = '台灣';
                 else if (v.lang.toLowerCase().includes('hk')) regionTag = '粵語';
@@ -1628,15 +1630,12 @@
             }
         }
 
-        // Initialize on load
         window.onload = function() {
-            // Initialize TTS voices (Chrome/Safari load voices asynchronously)
             if ('speechSynthesis' in window) {
                 populateTTSVoices();
                 window.speechSynthesis.onvoiceschanged = populateTTSVoices;
             }
 
-            // Load saved font family preference
             const savedFamily = localStorage.getItem('zhenyesi_font_family');
             if (savedFamily && ['round', 'lishu', 'serif'].includes(savedFamily)) {
                 setFontFamily(savedFamily);
@@ -1644,7 +1643,6 @@
                 setFontFamily('round');
             }
 
-            // Load saved bookmark and last reading progress
             const storedBookmark = localStorage.getItem('zhenyesi_manual_bookmark');
             if (storedBookmark !== null && !isNaN(parseInt(storedBookmark))) {
                 savedBookmarkIndex = parseInt(storedBookmark);
@@ -1661,14 +1659,12 @@
             loadSavedNotes();
             loadGiscus();
 
-            // Restore scroll position if resuming previous session
             if (lastScrollY !== null && !isNaN(parseInt(lastScrollY))) {
                 setTimeout(() => {
                     window.scrollTo({ top: parseInt(lastScrollY), behavior: 'auto' });
                 }, 100);
             }
 
-            // Auto-save scroll position while reading on mobile/desktop
             window.addEventListener('scroll', function() {
                 clearTimeout(scrollSaveTimer);
                 scrollSaveTimer = setTimeout(() => {
@@ -1676,14 +1672,12 @@
                 }, 250);
             });
             
-            // Add keyboard navigation (Left/Right arrows)
             document.addEventListener('keydown', function(e) {
                 if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
                 if (e.key === 'ArrowLeft') prevChapter();
                 if (e.key === 'ArrowRight') nextChapter();
             });
 
-            // Close lore popup when clicking outside
             document.addEventListener('click', function(e) {
                 const popup = document.getElementById('lorePopup');
                 if (!popup.classList.contains('hidden') && !popup.contains(e.target) && !e.target.classList.contains('lore-term')) {
@@ -1691,13 +1685,11 @@
                 }
             });
 
-            // Stop TTS safely if user leaves/reloads page
             window.addEventListener('beforeunload', function() {
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             });
         };
 
-        // --- TEXT-TO-SPEECH (AUDIOBOOK) FUNCTIONS ---
         function toggleTTS() {
             if (!('speechSynthesis' in window)) {
                 const statusEl = document.getElementById('ttsStatusText');
@@ -1709,17 +1701,14 @@
             }
 
             if (ttsSpeaking && !ttsPaused) {
-                // Pause reading
                 window.speechSynthesis.pause();
                 ttsPaused = true;
                 updateTTSUI('paused');
             } else if (ttsSpeaking && ttsPaused) {
-                // Resume reading
                 window.speechSynthesis.resume();
                 ttsPaused = false;
                 updateTTSUI('playing');
             } else {
-                // Start fresh from current chapter
                 startTTSFromIndex(0);
             }
         }
@@ -1742,13 +1731,11 @@
         }
 
         function speakNextParagraph() {
-            // Clear previous highlights
             ttsParaElements.forEach(p => p.classList.remove('tts-active-para'));
 
             if (!ttsSpeaking) return;
 
             if (ttsCurrentParaIndex >= ttsParaElements.length) {
-                // Finished current chapter
                 const autoNext = document.getElementById('ttsAutoNext')?.checked;
                 if (autoNext && currentChapterIndex < novelData.length - 1) {
                     loadChapter(currentChapterIndex + 1, true);
@@ -1774,7 +1761,6 @@
             utterance.lang = 'zh-TW';
             utterance.rate = ttsRate;
 
-            // Use user-selected voice if chosen, otherwise fallback to Taiwan Mandarin
             const voices = window.speechSynthesis.getVoices();
             const chosenVoice = voices.find(v => v.voiceURI === selectedVoiceURI)
                 || voices.find(v => v.lang.includes('zh-TW'))
@@ -1822,7 +1808,6 @@
                         : "px-1.5 py-0.5 rounded hover:bg-black/10 dark:hover:bg-white/20";
                 }
             });
-            // If currently playing, restart current paragraph with new rate
             if (ttsSpeaking && !ttsPaused) {
                 window.speechSynthesis.cancel();
                 speakNextParagraph();
@@ -1854,7 +1839,6 @@
             }
         }
 
-        // Render Sidebar Chapter List & Top Dropdown (with Collapsible Volumes)
         function renderSidebar() {
             const volContainer = document.getElementById('sidebarVolumeContainer');
             const selectTop = document.getElementById('chapterSelectTop');
@@ -1863,18 +1847,15 @@
             volContainer.innerHTML = '';
             selectTop.innerHTML = '';
 
-            // Auto-expand volume of current chapter
             if (novelData[currentChapterIndex]) {
                 expandedVolumes[novelData[currentChapterIndex].volume] = true;
             }
 
-            // Group chapters by volume
             const volumes = {};
             novelData.forEach((ch, idx) => {
                 if (!volumes[ch.volume]) volumes[ch.volume] = [];
                 volumes[ch.volume].push({ ...ch, idx });
 
-                // Top dropdown option
                 const option = document.createElement('option');
                 option.value = idx;
                 option.text = `${ch.volume.split('：')[0]} • ${ch.title}`;
@@ -1883,7 +1864,6 @@
                 selectTop.appendChild(option);
             });
 
-            // Render each volume section
             Object.keys(volumes).forEach(volName => {
                 const isExpanded = !!expandedVolumes[volName];
                 const volGroup = document.createElement('div');
@@ -1926,12 +1906,12 @@
             });
         }
 
-        // Render TOC View
         function renderToc() {
             const tocContainer = document.getElementById('tocListContainer');
             tocContainer.innerHTML = '';
 
             novelData.forEach((ch, idx) => {
+                const hasImg = ch.content.includes('story-figure');
                 const card = document.createElement('div');
                 card.className = "bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border hover:border-sepia-accent dark:hover:border-red-500 transition cursor-pointer";
                 card.onclick = () => {
@@ -1940,7 +1920,10 @@
                 };
                 card.innerHTML = `
                     <div class="flex justify-between items-start mb-2">
-                        <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">${ch.title}</h3>
+                        <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400 flex items-center gap-2">
+                            <span>${ch.title}</span>
+                            ${hasImg ? '<span class="text-xs px-1.5 py-0.5 rounded bg-amber-800/15 text-amber-900 dark:bg-red-500/20 dark:text-red-300 font-sans"><i class="fa-regular fa-image mr-1"></i>插畫</span>' : ''}
+                        </h3>
                         <span class="text-xs font-sans px-2 py-0.5 bg-black/5 dark:bg-white/10 rounded">${ch.wordCount}</span>
                     </div>
                     <p class="text-sm opacity-80 mb-3">${ch.summary}</p>
@@ -1952,18 +1935,15 @@
             });
         }
 
-        // Load specific chapter into reader view
         function loadChapter(index, resetScroll = true) {
             if (index < 0 || index >= novelData.length) return;
             if (ttsSpeaking && !document.getElementById('ttsAutoNext')?.checked) {
                 stopTTS();
             } else if (ttsSpeaking && resetScroll) {
-                // If user manually switches chapter while playing, stop current speech cleanly
                 window.speechSynthesis.cancel();
             }
             currentChapterIndex = index;
 
-            // Save auto-progress to localStorage
             localStorage.setItem('zhenyesi_last_chapter', index);
             if (resetScroll) {
                 localStorage.setItem('zhenyesi_last_scroll', 0);
@@ -1980,10 +1960,8 @@
             contentDiv.innerHTML = ch.content;
             contentDiv.className = `novel-text text-justify ${fontSizeMap[currentFontSize]}`;
 
-            // Update Header Dropdown
             document.getElementById('chapterSelectTop').value = index;
 
-            // Update Prev/Next Buttons disabled state
             const isFirst = index === 0;
             const isLast = index === novelData.length - 1;
 
@@ -1999,7 +1977,6 @@
             }
         }
 
-        // Manual Bookmark Functions
         function toggleBookmark() {
             if (savedBookmarkIndex === currentChapterIndex) {
                 savedBookmarkIndex = null;
@@ -2090,7 +2067,6 @@
             }
         }
 
-        // Navigation Tabs Switcher
         function switchTab(tabId) {
             const views = ['reader', 'toc', 'characters', 'outline', 'notes'];
             views.forEach(v => {
@@ -2110,7 +2086,6 @@
             const activeView = document.getElementById(`view-${tabId}`);
             if (activeView) activeView.classList.remove('hidden');
 
-            // Update top nav active state
             const navReader = document.getElementById('navTab-reader');
             const navNotes = document.getElementById('navTab-notes');
             if (tabId === 'notes') {
@@ -2124,7 +2099,6 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Mobile Sidebar Toggle
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             const backdrop = document.getElementById('backdrop');
@@ -2132,7 +2106,6 @@
             backdrop.classList.toggle('hidden');
         }
 
-        // Font Family Switcher (Round, Lishu, Serif)
         function setFontFamily(family) {
             currentFontFamily = family;
             localStorage.setItem('zhenyesi_font_family', family);
@@ -2156,7 +2129,6 @@
             });
         }
 
-        // Theme Switcher (Sepia, Light, Dark)
         function setTheme(theme) {
             currentTheme = theme;
             updateGiscusTheme(theme);
@@ -2164,12 +2136,10 @@
             const header = document.getElementById('topHeader');
             const sidebar = document.getElementById('sidebar');
 
-            // Reset classes
             body.classList.remove('dark', 'bg-sepia-bg', 'text-sepia-text', 'bg-slate-100', 'bg-slate-50', 'bg-white', 'text-gray-900', 'bg-darkmode-bg', 'text-darkmode-text');
             header.classList.remove('bg-sepia-bg/95', 'bg-white/95', 'dark:bg-darkmode-bg/95', 'border-gray-200', 'border-sepia-border');
             sidebar.classList.remove('bg-sepia-card', 'bg-white', 'border-gray-200', 'border-sepia-border');
 
-            // Update theme button active indicators
             ['sepia', 'light', 'dark'].forEach(t => {
                 const btn = document.getElementById(`themeBtn-${t}`);
                 if (!btn) return;
@@ -2197,13 +2167,11 @@
             }
         }
 
-        // Font Size Adjuster
         function setFontSize(size) {
             currentFontSize = size;
             const contentDiv = document.getElementById('novelContent');
             contentDiv.className = `novel-text text-justify ${fontSizeMap[size]}`;
 
-            // Highlight Active Font Button
             ['sm', 'base', 'lg', 'xl'].forEach(s => {
                 const btn = document.getElementById(`fontBtn-${s}`);
                 if (btn) {
@@ -2216,7 +2184,6 @@
             });
         }
 
-        // Reader Notes & Feedback LocalStorage handling
         function saveNote() {
             const val = document.getElementById('feedbackInput').value;
             localStorage.setItem('zhenyesi_reader_notes', val);
@@ -2250,7 +2217,6 @@
                 return;
             }
             
-            // Clipboard Fallback as per platform guidelines
             const tempInput = document.createElement('textarea');
             tempInput.value = `【《鎮夜司：大梁詭案錄》讀者反饋】\n${val}`;
             document.body.appendChild(tempInput);
