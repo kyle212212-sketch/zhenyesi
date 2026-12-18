@@ -8,7 +8,7 @@
         title: "《鎮夜司：大梁詭案錄》",
         subtitle: "大梁懸疑熱血長篇",
         category: "古代懸疑・熱血武俠",
-        status: "主線完結＋番外連載",
+        status: "全十一卷完結（共 75 篇）",
         cover: "cover_zhenyesi.webp",
         description: "大梁景泰十七年秋，雨夜紙轎現身奉天京！鎮夜司執律使沈硯攜手首席司命醫蘇晚照，憑重刃『斷水』與金針驗骨之術，層層揭開九州神鼎與十年前朔北十萬大軍失蹤的驚天黑幕。",
         lore: Object.assign({}, typeof loreDictionary !== "undefined" ? loreDictionary : {}),
