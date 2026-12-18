@@ -1,0 +1,227 @@
+// library_manager.js - 多書庫分類切換與獨立進度管理引擎
+(function () {
+    if (typeof novelData === "undefined") return;
+
+    // 1. 備份原本的《鎮夜司》作為第一本書
+    const defaultBook = {
+        id: "zhenyesi",
+        title: "《鎮夜司：大梁詭案錄》",
+        subtitle: "大梁懸疑熱血長篇",
+        category: "古代懸疑・熱血武俠",
+        status: "主線完結＋番外連載",
+        description: "大梁景泰十七年秋，雨夜紙轎現身奉天京！鎮夜司執律使沈硯攜手首席司命醫蘇晚照，憑重刃『斷水』與金針驗骨之術，層層揭開九州神鼎與十年前朔北十萬大軍失蹤的驚天黑幕。",
+        lore: Object.assign({}, typeof loreDictionary !== "undefined" ? loreDictionary : {}),
+        chapters: novelData.slice()
+    };
+
+    // 2. 彙整所有書籍（鎮夜司 + 所有外掛新書）
+    const allBooks = [defaultBook].concat(window.EXTRA_BOOKS || []);
+    const bookMap = {};
+    allBooks.forEach(b => { bookMap[b.id] = b; });
+
+    let activeBookId = localStorage.getItem("site_active_book") || "zhenyesi";
+    if (!bookMap[activeBookId]) activeBookId = "zhenyesi";
+
+    // 3. 注入「書庫」UI 按鈕與書庫分頁畫面
+    function injectLibraryUI() {
+        // 頂部導覽列新增「書庫」按鈕
+        const navNotesBtn = document.getElementById("navTab-notes");
+        if (navNotesBtn && !document.getElementById("navTab-library")) {
+            const libBtn = document.createElement("button");
+            libBtn.id = "navTab-library";
+            libBtn.onclick = () => switchTab("library");
+            libBtn.className = "px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10";
+            libBtn.innerHTML = `<i class="fa-solid fa-layer-group mr-1 text-sepia-accent dark:text-amber-400"></i><span>書庫</span>`;
+            navNotesBtn.parentNode.insertBefore(libBtn, navNotesBtn);
+        }
+
+        // 左側選單最上方新增「作品書庫」按鈕
+        const sideReaderBtn = document.getElementById("sideTab-reader");
+        if (sideReaderBtn && !document.getElementById("sideTab-library")) {
+            const sideLibBtn = document.createElement("button");
+            sideLibBtn.id = "sideTab-library";
+            sideLibBtn.onclick = () => {
+                switchTab("library");
+                if (window.innerWidth < 768 && typeof toggleSidebar === "function") toggleSidebar();
+            };
+            sideLibBtn.className = "w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition";
+            sideLibBtn.innerHTML = `<i class="fa-solid fa-layer-group w-5 text-sepia-accent dark:text-red-400"></i><span>作品書庫（切換小說）</span>`;
+            sideReaderBtn.parentNode.insertBefore(sideLibBtn, sideReaderBtn);
+        }
+
+        // 主畫面新增「view-library」區塊
+        const mainEl = document.querySelector("main");
+        if (mainEl && !document.getElementById("view-library")) {
+            const sec = document.createElement("section");
+            sec.id = "view-library";
+            sec.className = "hidden space-y-6";
+            sec.innerHTML = `
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold mb-2">原創小說書庫</h2>
+                    <p class="text-xs font-sans opacity-70">依書名分類收錄所有原創作品，每本書皆獨立記憶閱讀進度與書籤。</p>
+                </div>
+                <div id="libraryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            `;
+            mainEl.insertBefore(sec, mainEl.firstChild);
+        }
+        renderLibraryCards();
+    }
+
+    // 4. 渲染書庫卡片
+    function renderLibraryCards() {
+        const grid = document.getElementById("libraryGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        allBooks.forEach(book => {
+            const isCurrent = book.id === activeBookId;
+            const savedCh = parseInt(localStorage.getItem(`book_last_ch_${book.id}`));
+            const progressText = (!isNaN(savedCh) && book.chapters[savedCh])
+                ? `上次讀到：${book.chapters[savedCh].title}`
+                : `共 ${book.chapters.length} 篇`;
+
+            const card = document.createElement("div");
+            card.className = `p-6 rounded-xl border transition cursor-pointer flex flex-col justify-between space-y-4 ${
+                isCurrent
+                    ? "bg-sepia-card/80 dark:bg-darkmode-card/90 border-sepia-accent dark:border-red-500 shadow-md ring-1 ring-sepia-accent/40 dark:ring-red-500/40"
+                    : "bg-sepia-card/40 dark:bg-darkmode-card/40 border-sepia-border dark:border-darkmode-border hover:border-sepia-accent dark:hover:border-red-500"
+            }`;
+            card.onclick = () => window.selectBook(book.id);
+            card.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-sans px-2.5 py-0.5 rounded bg-sepia-accent/10 text-sepia-accent dark:bg-red-500/20 dark:text-red-300 font-semibold">${book.category}</span>
+                        <span class="text-xs font-sans opacity-75">${book.status}</span>
+                    </div>
+                    <h3 class="text-xl font-black tracking-wide text-sepia-accent dark:text-red-400">${book.title}</h3>
+                    <p class="text-sm opacity-85 leading-relaxed">${book.description}</p>
+                </div>
+                <div class="pt-3 border-t border-sepia-border/50 dark:border-darkmode-border flex items-center justify-between text-xs font-sans">
+                    <span class="opacity-75 truncate max-w-[65%]">${progressText}</span>
+                    <span class="px-3 py-1.5 rounded-lg font-bold ${
+                        isCurrent
+                            ? "bg-sepia-accent text-white dark:bg-red-600"
+                            : "bg-black/10 dark:bg-white/10"
+                    }">
+                        ${isCurrent ? "閱讀中" : "切換閱讀"} <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </span>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    // 5. 核心功能：切換書籍
+    window.selectBook = function (bookId, autoSwitchToReader = true) {
+        const book = bookMap[bookId];
+        if (!book) return;
+
+        if (typeof stopTTS === "function") stopTTS();
+
+        activeBookId = bookId;
+        localStorage.setItem("site_active_book", bookId);
+
+        // 替換全域 novelData（原地修改以相容 const）
+        novelData.length = 0;
+        book.chapters.forEach(ch => novelData.push(ch));
+
+        // 替換全域 loreDictionary
+        if (typeof loreDictionary !== "undefined") {
+            Object.keys(loreDictionary).forEach(k => delete loreDictionary[k]);
+            Object.assign(loreDictionary, book.lore || {});
+        }
+
+        // 重設左側分卷展開狀態（預設展開最後一卷）
+        if (typeof expandedVolumes !== "undefined") {
+            Object.keys(expandedVolumes).forEach(k => delete expandedVolumes[k]);
+            const vols = [...new Set(book.chapters.map(c => c.volume))];
+            vols.forEach((v, i) => {
+                expandedVolumes[v] = (i === vols.length - 1);
+            });
+        }
+
+        // 更新網頁標題與頂部書名
+        document.title = `${book.title} - 原創小說線上看`;
+        const h1Span = document.querySelector("header h1 span");
+        if (h1Span) h1Span.innerText = book.title;
+
+        // 更新目錄副標題
+        const tocSub = document.querySelector("#view-toc p");
+        if (tocSub) tocSub.innerText = `${book.title}（共 ${book.chapters.length} 篇）`;
+
+        // 讀取本書獨立的書籤與上次閱讀章節
+        const savedBm = localStorage.getItem(`book_bookmark_${bookId}`);
+        savedBookmarkIndex = (savedBm !== null && !isNaN(parseInt(savedBm))) ? parseInt(savedBm) : null;
+
+        const savedCh = localStorage.getItem(`book_last_ch_${bookId}`);
+        let startIdx = (savedCh !== null && !isNaN(parseInt(savedCh))) ? parseInt(savedCh) : 0;
+        if (startIdx >= novelData.length) startIdx = 0;
+
+        renderSidebar();
+        renderToc();
+        loadChapter(startIdx, true);
+        updateBookmarkUI();
+        renderLibraryCards();
+
+        if (autoSwitchToReader) {
+            switchTab("reader");
+        }
+    };
+
+    // 6. 包裝原本的函式，讓切換分頁與存檔支援多書庫
+    const origSwitchTab = window.switchTab;
+    window.switchTab = function (tabId) {
+        const libView = document.getElementById("view-library");
+        const navLib = document.getElementById("navTab-library");
+        const sideLib = document.getElementById("sideTab-library");
+
+        if (tabId === "library") {
+            ["reader", "toc", "characters", "outline", "notes"].forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add("hidden");
+                const sb = document.getElementById(`sideTab-${v}`);
+                if (sb) sb.className = "w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition";
+            });
+            if (libView) libView.classList.remove("hidden");
+            if (sideLib) sideLib.className = "w-full text-left px-3 py-2.5 rounded-lg font-bold flex items-center space-x-3 bg-black/10 dark:bg-white/15 transition";
+            if (navLib) navLib.className = "px-3.5 py-1.5 rounded-lg font-semibold transition-colors bg-sepia-accent text-white dark:bg-red-600 shadow-sm";
+            const navReader = document.getElementById("navTab-reader");
+            const navNotes = document.getElementById("navTab-notes");
+            if (navReader) navReader.className = "px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10";
+            if (navNotes) navNotes.className = "relative px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10";
+            renderLibraryCards();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+            if (libView) libView.classList.add("hidden");
+            if (sideLib) sideLib.className = "w-full text-left px-3 py-2.5 rounded-lg font-medium flex items-center space-x-3 hover:bg-black/10 dark:hover:bg-white/10 transition";
+            if (navLib) navLib.className = "px-3.5 py-1.5 rounded-lg font-semibold transition-colors border border-sepia-border dark:border-darkmode-border hover:bg-black/5 dark:hover:bg-white/10";
+            if (origSwitchTab) origSwitchTab(tabId);
+        }
+    };
+
+    const origLoadChapter = window.loadChapter;
+    window.loadChapter = function (index, resetScroll = true) {
+        if (origLoadChapter) origLoadChapter(index, resetScroll);
+        localStorage.setItem(`book_last_ch_${activeBookId}`, index);
+    };
+
+    const origToggleBookmark = window.toggleBookmark;
+    window.toggleBookmark = function () {
+        if (origToggleBookmark) origToggleBookmark();
+        if (savedBookmarkIndex === null) {
+            localStorage.removeItem(`book_bookmark_${activeBookId}`);
+        } else {
+            localStorage.setItem(`book_bookmark_${activeBookId}`, savedBookmarkIndex);
+        }
+    };
+
+    // 7. 網頁載入完成後初始化書庫並還原上次閱讀的書籍
+    const origOnload = window.onload;
+    window.onload = function () {
+        if (origOnload) origOnload();
+        injectLibraryUI();
+        if (activeBookId !== "zhenyesi") {
+            window.selectBook(activeBookId, false);
+        }
+    };
+})();
