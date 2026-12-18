@@ -30,6 +30,29 @@
         book2: { leads: "男主角：周澈 | 女主角：林知夏" }
     };
 
+    // 熱度計數：免費計數服務彙總所有訪客的開書次數（每工作階段每本只計一次）
+    const HEAT_NS = "yehuangshuge-zhenyesi";
+    const heatCache = {};
+    function fmtHeat(n) { return n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, "") + "萬" : String(n); }
+    function paintHeat(bookId) {
+        const el = document.getElementById(`heat-${bookId}`);
+        if (el && typeof heatCache[bookId] === "number") el.innerText = `🔥 熱度 ${fmtHeat(heatCache[bookId])}`;
+    }
+    function fetchHeat(bookId) {
+        fetch(`https://abacus.jasoncameron.dev/get/${HEAT_NS}/${bookId}`)
+            .then(r => r.json()).then(d => { if (typeof d.value === "number" && d.value >= 0) { heatCache[bookId] = d.value; paintHeat(bookId); } })
+            .catch(() => {});
+    }
+    function hitHeat(bookId) {
+        try {
+            if (sessionStorage.getItem(`heat_hit_${bookId}`)) return;
+            sessionStorage.setItem(`heat_hit_${bookId}`, "1");
+        } catch (e) {}
+        fetch(`https://abacus.jasoncameron.dev/hit/${HEAT_NS}/${bookId}`)
+            .then(r => r.json()).then(d => { if (typeof d.value === "number") { heatCache[bookId] = d.value; paintHeat(bookId); } })
+            .catch(() => {});
+    }
+
     function updateBookChrome(book, chapter) {
         if (!book) return;
         document.title = `${SITE_NAME}｜${book.title}`;
@@ -140,6 +163,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-sans px-2.5 py-0.5 rounded bg-sepia-accent/10 text-sepia-accent dark:bg-red-500/20 dark:text-red-300 font-semibold">${book.category}</span>
                             <span class="text-xs font-sans opacity-75">${book.status}</span>
+                            <span id="heat-${book.id}" class="text-xs font-sans font-semibold text-orange-600 dark:text-orange-400"></span>
                         </div>
                         <h3 class="text-lg sm:text-xl font-black tracking-wide text-sepia-accent dark:text-red-400 leading-snug">${book.title}</h3>
                         <p class="text-sm opacity-85 leading-relaxed line-clamp-3">${book.description}</p>
@@ -158,6 +182,7 @@
             `;
             grid.appendChild(card);
         });
+        allBooks.forEach(book => { paintHeat(book.id); fetchHeat(book.id); });
     }
 
     // 5. 核心功能：切換書籍
@@ -211,6 +236,7 @@
         renderLibraryCards();
 
         if (autoSwitchToReader) {
+            hitHeat(bookId);
             switchTab("reader");
         }
     };
@@ -269,7 +295,12 @@
     window.onload = function () {
         if (origOnload) origOnload();
         injectLibraryUI();
-        if (activeBookId !== "zhenyesi") {
+        const isFirstVisit = !localStorage.getItem("site_active_book")
+            && !localStorage.getItem("book_last_ch_zhenyesi")
+            && !localStorage.getItem("book_last_ch_book2");
+        if (isFirstVisit) {
+            window.switchTab("library");
+        } else if (activeBookId !== "zhenyesi") {
             window.selectBook(activeBookId, false);
         } else {
             const idx = (typeof currentChapterIndex !== "undefined") ? currentChapterIndex : 0;
