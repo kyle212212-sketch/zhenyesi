@@ -9,6 +9,7 @@
         subtitle: "大梁懸疑熱血長篇",
         category: "古代懸疑・熱血武俠",
         status: "主線完結＋番外連載",
+        cover: "cover_zhenyesi.webp",
         description: "大梁景泰十七年秋，雨夜紙轎現身奉天京！鎮夜司執律使沈硯攜手首席司命醫蘇晚照，憑重刃『斷水』與金針驗骨之術，層層揭開九州神鼎與十年前朔北十萬大軍失蹤的驚天黑幕。",
         lore: Object.assign({}, typeof loreDictionary !== "undefined" ? loreDictionary : {}),
         chapters: novelData.slice()
@@ -87,14 +88,25 @@
                     : "bg-sepia-card/40 dark:bg-darkmode-card/40 border-sepia-border dark:border-darkmode-border hover:border-sepia-accent dark:hover:border-red-500"
             }`;
             card.onclick = () => window.selectBook(book.id);
-            card.innerHTML = `
-                <div class="space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-sans px-2.5 py-0.5 rounded bg-sepia-accent/10 text-sepia-accent dark:bg-red-500/20 dark:text-red-300 font-semibold">${book.category}</span>
-                        <span class="text-xs font-sans opacity-75">${book.status}</span>
+            const coverHtml = book.cover
+                ? `
+                    <div class="w-24 sm:w-28 shrink-0 aspect-[2/3] rounded-lg overflow-hidden border border-sepia-border dark:border-darkmode-border bg-black/10">
+                        <img src="${book.cover}" alt="${book.title} 封面" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">
                     </div>
-                    <h3 class="text-xl font-black tracking-wide text-sepia-accent dark:text-red-400">${book.title}</h3>
-                    <p class="text-sm opacity-85 leading-relaxed">${book.description}</p>
+                `
+                : "";
+
+            card.innerHTML = `
+                <div class="flex gap-4 items-start">
+                    ${coverHtml}
+                    <div class="space-y-2.5 min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-sans px-2.5 py-0.5 rounded bg-sepia-accent/10 text-sepia-accent dark:bg-red-500/20 dark:text-red-300 font-semibold">${book.category}</span>
+                            <span class="text-xs font-sans opacity-75">${book.status}</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-black tracking-wide text-sepia-accent dark:text-red-400 leading-snug">${book.title}</h3>
+                        <p class="text-sm opacity-85 leading-relaxed line-clamp-3">${book.description}</p>
+                    </div>
                 </div>
                 <div class="pt-3 border-t border-sepia-border/50 dark:border-darkmode-border flex items-center justify-between text-xs font-sans">
                     <span class="opacity-75 truncate max-w-[65%]">${progressText}</span>

@@ -7,6 +7,7 @@ window.EXTRA_BOOKS.push({
     subtitle: "全新世界觀 • 籌備連載中",
     category: "原創長篇・新坑籌備",
     status: "籌備中（試閱版）",
+    cover: "cover_book2.webp",
     description: "這裡放第二部小說的故事簡介。目前為書庫功能測試範本，等靈感確定後，直接修改 book_2.js 即可正式上架！",
     // 本書專屬的名詞解釋（若不需要可留空 {}）
     lore: {
