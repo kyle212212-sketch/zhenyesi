@@ -23,6 +23,43 @@
     let activeBookId = localStorage.getItem("site_active_book") || "zhenyesi";
     if (!bookMap[activeBookId]) activeBookId = "zhenyesi";
 
+    // 站名與各書的頁首／頁尾資訊：切書時同步更新，避免殘留另一本書的資料
+    const SITE_NAME = "夜皇書閣";
+    const bookChrome = {
+        zhenyesi: { leads: "男主角：沈硯 | 女主角：蘇晚照" },
+        book2: { leads: "男主角：周澈 | 女主角：林知夏" }
+    };
+
+    function updateBookChrome(book, chapter) {
+        if (!book) return;
+        document.title = `${SITE_NAME}｜${book.title}`;
+
+        const h1Span = document.querySelector("header h1 span");
+        if (h1Span) h1Span.innerText = SITE_NAME;
+        const headerBadge = document.querySelector("header h1 span:nth-of-type(2)");
+        if (headerBadge) headerBadge.innerText = "傑斯皇原創連載";
+
+        const volBadge = document.querySelector("#view-reader .uppercase");
+        if (volBadge && chapter) {
+            volBadge.innerText = `${book.subtitle || book.category || ""} • ${chapter.volume || ""}`;
+        }
+
+        const leads = (bookChrome[book.id] || {}).leads;
+        if (leads) {
+            document.querySelectorAll("#view-reader span").forEach(span => {
+                if (span.textContent.trim().startsWith("男主角：")) {
+                    span.innerHTML = `<i class="fa-regular fa-user mr-1"></i>${leads}`;
+                }
+            });
+        }
+
+        document.querySelectorAll("#view-reader p").forEach(p => {
+            if (p.textContent.includes("歡迎前往「讀者留言板」")) {
+                p.innerText = "歡迎前往「讀者留言板」留下你的推理猜想、催更下一章，與作者及其他書友互動！";
+            }
+        });
+    }
+
     // 3. 注入「書庫」UI 按鈕與書庫分頁畫面
     function injectLibraryUI() {
         // 頂部導覽列新增「書庫」按鈕
@@ -152,10 +189,8 @@
             });
         }
 
-        // 更新網頁標題與頂部書名
-        document.title = `${book.title} - 原創小說線上看`;
-        const h1Span = document.querySelector("header h1 span");
-        if (h1Span) h1Span.innerText = book.title;
+        // 更新站名、網頁標題與閱讀器頁首／頁尾（章節徽章在 loadChapter 後補上）
+        updateBookChrome(book);
 
         // 更新目錄副標題
         const tocSub = document.querySelector("#view-toc p");
@@ -214,6 +249,8 @@
     const origLoadChapter = window.loadChapter;
     window.loadChapter = function (index, resetScroll = true) {
         if (origLoadChapter) origLoadChapter(index, resetScroll);
+        // 原本的 loadChapter 會把徽章寫死成《鎮夜司》的副標，這裡依目前的書覆寫回來
+        updateBookChrome(bookMap[activeBookId], novelData[index]);
         localStorage.setItem(`book_last_ch_${activeBookId}`, index);
     };
 
@@ -234,6 +271,9 @@
         injectLibraryUI();
         if (activeBookId !== "zhenyesi") {
             window.selectBook(activeBookId, false);
+        } else {
+            const idx = (typeof currentChapterIndex !== "undefined") ? currentChapterIndex : 0;
+            updateBookChrome(defaultBook, novelData[idx]);
         }
     };
 })();
