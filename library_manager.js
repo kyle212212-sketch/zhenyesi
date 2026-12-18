@@ -40,7 +40,7 @@
     }
     function fetchHeat(bookId) {
         fetch(`https://abacus.jasoncameron.dev/get/${HEAT_NS}/${bookId}`)
-            .then(r => r.json()).then(d => { if (typeof d.value === "number") { heatCache[bookId] = Math.max(0, d.value); paintHeat(bookId); } })
+            .then(r => r.json()).then(d => { heatCache[bookId] = (typeof d.value === "number") ? Math.max(0, d.value) : 0; paintHeat(bookId); })
             .catch(() => {});
     }
     function hitHeat(bookId) {
