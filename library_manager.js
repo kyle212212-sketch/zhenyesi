@@ -53,6 +53,38 @@
             .catch(() => {});
     }
 
+    // 章末愛心：免登入按讚，計數彙總所有讀者（同一裝置每章只計一次）
+    function renderHeart(index) {
+        const article = document.querySelector("#view-reader article");
+        if (!article) return;
+        let box = document.getElementById("chapterHeart");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "chapterHeart";
+            box.className = "mt-8 pt-6 border-t border-sepia-border/50 dark:border-darkmode-border flex flex-col items-center gap-2 font-sans";
+            article.appendChild(box);
+        }
+        const ch = novelData[index];
+        const key = `like-${activeBookId}-${ch ? ch.id : index}`;
+        const liked = !!localStorage.getItem(`liked_${key}`);
+        box.innerHTML = `
+            <button id="heartBtn" class="px-5 py-2.5 rounded-full font-bold text-sm transition ${liked ? "bg-red-500 text-white" : "bg-black/5 dark:bg-white/10 hover:bg-red-500/20"}">
+                ${liked ? "❤️ 已按讚" : "🤍 這章好看"} <span id="heartCount"></span>
+            </button>
+            <span class="text-xs opacity-60">不用登入，點一下給作者一點鼓勵</span>`;
+        const paint = n => { const el = document.getElementById("heartCount"); if (el) el.innerText = n > 0 ? `· ${n}` : ""; };
+        fetch(`https://abacus.jasoncameron.dev/get/${HEAT_NS}/${key}`)
+            .then(r => r.json()).then(d => paint(typeof d.value === "number" ? Math.max(0, d.value) : 0)).catch(() => {});
+        document.getElementById("heartBtn").onclick = function () {
+            if (localStorage.getItem(`liked_${key}`)) return;
+            localStorage.setItem(`liked_${key}`, "1");
+            this.className = "px-5 py-2.5 rounded-full font-bold text-sm transition bg-red-500 text-white";
+            this.firstChild.textContent = "❤️ 已按讚 ";
+            fetch(`https://abacus.jasoncameron.dev/hit/${HEAT_NS}/${key}`)
+                .then(r => r.json()).then(d => { if (typeof d.value === "number") paint(d.value); }).catch(() => {});
+        };
+    }
+
     function updateBookChrome(book, chapter) {
         if (!book) return;
         document.title = `${SITE_NAME}｜${book.title}`;
@@ -277,6 +309,7 @@
         if (origLoadChapter) origLoadChapter(index, resetScroll);
         // 原本的 loadChapter 會把徽章寫死成《鎮夜司》的副標，這裡依目前的書覆寫回來
         updateBookChrome(bookMap[activeBookId], novelData[index]);
+        renderHeart(index);
         localStorage.setItem(`book_last_ch_${activeBookId}`, index);
     };
 
@@ -295,6 +328,11 @@
     window.onload = function () {
         if (origOnload) origOnload();
         injectLibraryUI();
+        const bookParam = new URLSearchParams(location.search).get("book");
+        if (bookParam && bookMap[bookParam]) {
+            window.selectBook(bookParam, true);
+            return;
+        }
         const isFirstVisit = !localStorage.getItem("site_active_book")
             && !localStorage.getItem("book_last_ch_zhenyesi")
             && !localStorage.getItem("book_last_ch_book2");
