@@ -219,7 +219,7 @@
                     <p>「她要以血喚鼎。」魔尊低笑，「你攔不住的。就像你攔不住十四年前的一切。沈硯，你這一輩子，算來算去，算的都是別人的帳——你自己的命，你算過嗎？」</p>
                     <p>沈硯握刀的手，第一次抖了。</p>
                     <figure class="story-figure">
-                        <img src="冰原心魔晚照喚醒.webp" alt="沈硯困於黑水冰原心魔幻境，蘇晚照的身影在風雪中喚醒他" onerror="this.parentElement.style.display='none'">
+                        <img src="冰原心魔晚照喚醒.webp" alt="沈硯孤身持燃焰斷水斬破冰原心魔幻境，遠處少年幻象跪在冰面" onerror="this.parentElement.style.display='none'">
                         <figcaption class="story-figcaption font-sans">【第六十五章名場面】冰原心魔幻境重演十四年前之痛，沈硯握刀的手第一次顫抖，晚照在陣外等他歸來</figcaption>
                     </figure>
                     <p>幻境外，蘇晚照立於高台之上，望著魔陣核心那團被紫黑魔火吞沒的金焰，心沉到了底。她咬破指尖，正要以血畫陣，林溪月一把抓住她的手腕：「你答應過他省著點用！」</p>
@@ -291,8 +291,8 @@
                     <p>第九道金光追上沈硯，纏上斷水的刀鋒。刀身劇烈震顫，發出不堪重負的哀鳴——凡鐵之軀，承載九鼎氣運，本就是逆天而行。</p>
                     <p>噬星魔尊的巨掌當頭拍下，掌風壓得海面凹陷出一個巨大的坑。沈硯不退不避，迎著巨掌，斬出了他這一生最強的一刀。</p>
                     <figure class="story-figure">
-                    <img src="赤月之下九鼎歸一.webp" alt="血色赤月之下，九州九鼎金光歸一，沈硯與蘇晚照攜手斬出破天一刀誅滅域外魔尊" onerror="this.parentElement.style.display='none'">
-                    <figcaption class="story-figcaption font-sans">【全書終極名場面】赤月之下・九鼎歸一！沈硯與蘇晚照匯聚九州浩然正氣，一刀破滅域外天劫</figcaption>
+                    <img src="赤月之下九鼎歸一.webp" alt="血色赤月之下八尊神鼎歸位，沈硯躍空揮赤焰斷水，印滅的蘇晚照跪地按住傷口，噬星魔尊盤踞天裂" onerror="this.parentElement.style.display='none'">
+                    <figcaption class="story-figcaption font-sans">【全書終極名場面】赤月之下八鼎歸位，蘇晚照印滅、沈硯斷水斬向噬星魔尊</figcaption>
                 </figure>
                     <p>「焚天・斷水——九州歸一・破劫！」</p>
                     <p>刀光與魔掌相撞，時間彷彿靜止了一瞬。緊接著，金光如決堤的洪水，順著魔尊的手臂一路燒上去，星骸魔甲寸寸崩裂，魔尊發出震天動地的咆哮：「不可能！本座吞噬星辰，怎會敗給人間的氣運——」</p>
