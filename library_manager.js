@@ -217,6 +217,84 @@
         allBooks.forEach(book => { paintHeat(book.id); fetchHeat(book.id); });
     }
 
+    // 4.5 人物與設定／分卷伏筆：依目前書籍渲染（無資料的書還原站上原版面）
+    const origCharactersHTML = (document.getElementById("view-characters") || {}).innerHTML;
+    const origOutlineHTML = (document.getElementById("view-outline") || {}).innerHTML;
+    function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+    function renderBookExtras(book) {
+        const cView = document.getElementById("view-characters");
+        const oView = document.getElementById("view-outline");
+        if (cView) {
+            if (book.characters && book.characters.length) {
+                const cards = book.characters.map(c => `
+                        <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-2">
+                            <div class="flex justify-between items-start">
+                                <h4 class="text-lg font-bold text-sepia-accent dark:text-red-400">${esc(c.name)}</h4>
+                                ${c.badge ? `<span class="px-2 py-0.5 bg-red-900/10 text-red-700 dark:text-red-300 rounded text-xs font-sans">${esc(c.badge)}</span>` : ""}
+                            </div>
+                            ${c.meta ? `<p class="text-xs font-sans opacity-70">${esc(c.meta)}</p>` : ""}
+                            <p class="text-sm opacity-90 leading-relaxed">${esc(c.desc)}</p>
+                        </div>`).join("");
+                const world = (book.worldview || []).map(w => `
+                        <div>
+                            <h4 class="font-bold text-base text-sepia-accent dark:text-red-400">${esc(w.title)}</h4>
+                            <p class="opacity-90">${esc(w.desc)}</p>
+                        </div>`).join("");
+                cView.innerHTML = `
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold mb-2">人物與世界觀檔案庫</h2>
+                    <p class="text-xs font-sans opacity-70">${esc(book.title)}人物檔案與世界觀設定（隨連載更新）</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">核心主角群與配角</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards}
+                    </div>
+                </div>
+                ${world ? `<div>
+                    <h3 class="text-xl font-bold border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">世界觀設定</h3>
+                    <div class="bg-sepia-card/40 dark:bg-darkmode-card/40 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border space-y-4 text-sm">${world}
+                    </div>
+                </div>` : ""}`;
+            } else if (origCharactersHTML) {
+                cView.innerHTML = origCharactersHTML;
+            }
+        }
+        if (oView) {
+            if (book.outline && book.outline.length) {
+                const vols = book.outline.map(v => `
+                    <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">${esc(v.title)}</h3>
+                            ${v.badge ? `<span class="text-xs font-sans px-2 py-1 bg-amber-800/15 text-amber-800 dark:text-amber-300 rounded font-semibold">${esc(v.badge)}</span>` : ""}
+                        </div>
+                        <p class="text-sm opacity-90 leading-relaxed">${esc(v.desc)}</p>
+                    </div>`).join("");
+                const fores = (book.foreshadowing || []).map(f => `
+                    <div class="bg-sepia-card/30 dark:bg-darkmode-card/30 p-5 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="text-lg font-bold text-sepia-accent dark:text-red-400">${esc(f.title)}</h3>
+                            <span class="text-xs font-sans px-2 py-1 bg-amber-800/15 text-amber-800 dark:text-amber-300 rounded font-semibold">${esc(f.status)}</span>
+                        </div>
+                        <p class="text-sm opacity-90 leading-relaxed">${esc(f.desc)}</p>
+                    </div>`).join("");
+                oView.innerHTML = `
+                <div class="bg-sepia-card/50 dark:bg-darkmode-card/50 p-6 rounded-xl border border-sepia-border dark:border-darkmode-border">
+                    <h2 class="text-2xl font-bold mb-2">長篇連載分卷與伏筆藍圖</h2>
+                    <p class="text-xs font-sans opacity-70">${esc(book.title)}分卷規劃（規劃中卷別未定案）與伏筆回收狀態</p>
+                </div>
+                <div class="space-y-4">${vols}
+                </div>
+                ${fores ? `<div>
+                    <h3 class="text-xl font-bold border-l-4 border-sepia-accent dark:border-red-500 pl-3 mb-4">伏筆線清單</h3>
+                    <div class="space-y-4">${fores}
+                    </div>
+                </div>` : ""}`;
+            } else if (origOutlineHTML) {
+                oView.innerHTML = origOutlineHTML;
+            }
+        }
+    }
+
     // 5. 核心功能：切換書籍
     window.selectBook = function (bookId, autoSwitchToReader = true) {
         const book = bookMap[bookId];
@@ -248,6 +326,7 @@
 
         // 更新站名、網頁標題與閱讀器頁首／頁尾（章節徽章在 loadChapter 後補上）
         updateBookChrome(book);
+        renderBookExtras(book);
 
         // 更新目錄副標題
         const tocSub = document.querySelector("#view-toc p");
